@@ -8,9 +8,9 @@ import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/logo';
 import { doc, getDoc } from 'firebase/firestore';
@@ -19,10 +19,6 @@ const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 });
-
-interface UserProfile {
-  role?: 'SuperAdmin' | 'User';
-}
 
 export default function AdminLoginPage() {
   const { toast } = useToast();
@@ -42,12 +38,16 @@ export default function AdminLoginPage() {
 
   useEffect(() => {
     if (!isUserLoading && user && firestore) {
+      const auth = getAuth();
       const userProfileRef = doc(firestore, 'users', user.uid);
       getDoc(userProfileRef).then((docSnap) => {
         if (docSnap.exists() && docSnap.data()?.role === 'SuperAdmin') {
           router.push('/admin/dashboard');
         } else {
-          setIsCheckingAdmin(false);
+          // If a user is logged in but is not an admin, sign them out.
+          signOut(auth).then(() => {
+            setIsCheckingAdmin(false);
+          });
         }
       });
     } else if (!isUserLoading) {
@@ -60,6 +60,10 @@ export default function AdminLoginPage() {
       const auth = getAuth();
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       
+      if (!firestore) {
+        throw new Error("Firestore is not initialized");
+      }
+
       const userProfileRef = doc(firestore, 'users', userCredential.user.uid);
       const docSnap = await getDoc(userProfileRef);
 
