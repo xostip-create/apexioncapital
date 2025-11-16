@@ -12,21 +12,20 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import { portfolioAssets } from "@/lib/data"
-import { formatPercentage } from "@/lib/utils"
 
-const chartData = portfolioAssets.map(asset => ({
-    name: asset.ticker,
-    value: asset.value,
-    fill: `hsl(var(--chart-${Object.keys(chartConfig).length % 5 + 1}))`,
-}));
-
-const chartConfig = portfolioAssets.reduce((acc, asset) => {
+const chartConfig = portfolioAssets.reduce((acc, asset, index) => {
     acc[asset.ticker] = {
         label: asset.ticker,
-        color: `hsl(var(--chart-${Object.keys(acc).length % 5 + 1}))`
+        color: `hsl(var(--chart-${index % 5 + 1}))`
     }
     return acc;
 }, {} as ChartConfig);
+
+const chartData = portfolioAssets.map((asset, index) => ({
+    name: asset.ticker,
+    value: asset.value,
+    fill: `hsl(var(--chart-${index % 5 + 1}))`,
+}));
 
 
 export function PortfolioAllocationChart() {
