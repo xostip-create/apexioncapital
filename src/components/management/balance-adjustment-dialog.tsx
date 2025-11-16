@@ -20,10 +20,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
-import type { User } from "@/lib/data";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import * as React from "react";
+import { UserProfile } from "./user-table";
+
 
 const formSchema = z.object({
   type: z.enum(["increase", "decrease"], {
@@ -33,7 +35,7 @@ const formSchema = z.object({
 });
 
 type BalanceAdjustmentDialogProps = {
-  user: User | null;
+  user: UserProfile | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onBalanceUpdate: (userId: string, newBalance: number) => void;
@@ -44,16 +46,20 @@ export function BalanceAdjustmentDialog({ user, open, onOpenChange, onBalanceUpd
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      amount: 0,
+      type: 'increase',
+    }
   });
 
   React.useEffect(() => {
-    if (user) {
+    if (open) {
       form.reset({
         type: "increase",
         amount: 0,
       });
     }
-  }, [user, form]);
+  }, [open, form]);
 
 
   function onSubmit(values: z.infer<typeof formSchema>) {
@@ -72,7 +78,6 @@ export function BalanceAdjustmentDialog({ user, open, onOpenChange, onBalanceUpd
       description: `${user.name}'s balance has been adjusted to ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(newBalance)}.`,
     });
     onOpenChange(false);
-    form.reset();
   }
   
   if (!user) return null;

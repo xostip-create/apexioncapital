@@ -7,6 +7,8 @@ export type User = {
   status: "Active" | "Inactive" | "Pending";
 };
 
+// This data is now for placeholder/demo purposes.
+// The user management table fetches live data from Firestore.
 export const users: User[] = [
   { id: "USR001", name: "John Doe", email: "john.d@example.com", avatarId: "user-avatar-1", balance: 75230.50, status: "Active" },
   { id: "USR002", name: "Jane Smith", email: "jane.s@example.com", avatarId: "user-avatar-2", balance: 120450.75, status: "Active" },

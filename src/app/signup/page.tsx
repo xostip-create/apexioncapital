@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { getAuth, createUserWithEmailAndPassword } from 'firebase/auth';
+import { getFirestore, doc, setDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
@@ -42,7 +43,19 @@ export default function SignupPage() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       const auth = getAuth();
-      await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const firestore = getFirestore();
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const newUser = userCredential.user;
+
+      // Create a user profile document in Firestore
+      await setDoc(doc(firestore, "users", newUser.uid), {
+        email: newUser.email,
+        balance: 0,
+        status: "Active",
+        name: newUser.email?.split('@')[0] || "New User",
+        avatarId: `user-avatar-${Math.ceil(Math.random() * 8)}`
+      });
+
       toast({
         title: 'Account Created',
         description: "You've been successfully signed up.",
