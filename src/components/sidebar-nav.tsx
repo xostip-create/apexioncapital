@@ -16,11 +16,9 @@ import {
   LayoutDashboard,
   PieChart,
   ArrowLeftRight,
-  Users,
   Settings,
   HelpCircle,
 } from "lucide-react"
-import { useUser } from "@/firebase"
 
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -28,26 +26,13 @@ const links = [
   { href: "/trading", label: "Trading", icon: ArrowLeftRight },
 ]
 
-const adminLinks = [
-  { href: "/management", label: "Management", icon: Users },
-]
-
 const bottomLinks = [
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/help", label: "Help", icon: HelpCircle },
 ]
 
-// For demo purposes, we'll hardcode an admin UID.
-// In a real app, this would be managed via custom claims or a database role.
-const ADMIN_UID = "gHZ9n7s2b9X8fJ2kP3s5t8YxVOE2"; // Replace with an actual admin UID from your Firebase project
-
 export function SidebarNav() {
   const pathname = usePathname()
-  const { user } = useUser();
-  
-  const isAdmin = user?.uid === ADMIN_UID;
-
-  const visibleLinks = isAdmin ? [...links, ...adminLinks] : links;
 
   return (
     <>
@@ -60,7 +45,7 @@ export function SidebarNav() {
       <Separator />
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {visibleLinks.map((link) => (
+          {links.map((link) => (
             <SidebarMenuItem key={link.href}>
               <Link href={link.href} className="w-full">
                 <SidebarMenuButton
