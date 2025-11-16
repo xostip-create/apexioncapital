@@ -14,12 +14,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import { Search, User, LogOut, Settings } from "lucide-react"
-import { Input } from "./ui/input"
+import { User, LogOut, Settings } from "lucide-react"
 import { Button } from "./ui/button"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 
-export function Header({ title }: { title: string }) {
+export function Header() {
   const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-background/60 px-4 md:px-6 sticky top-0 z-30 backdrop-blur-sm">
@@ -28,10 +27,10 @@ export function Header({ title }: { title: string }) {
       </div>
 
       <div className="w-full flex-1">
-        <h1 className="text-lg font-semibold">{title}</h1>
+        {/* Title removed from here, will be set on each page */}
       </div>
 
-      <div className="flex flex-1 items-center justify-end gap-4 md:ml-auto md:gap-2 lg:gap-4">
+      <div className="flex flex-1 items-center justify-end gap-2 md:gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
