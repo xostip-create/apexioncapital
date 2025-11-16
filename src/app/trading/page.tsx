@@ -1,3 +1,4 @@
+import { AuthLayout } from "@/components/auth-layout";
 import { PerformanceHistoryChart } from "@/components/trading/performance-history-chart";
 import { TradeHistoryTable } from "@/components/trading/trade-history-table";
 import {
@@ -17,7 +18,7 @@ export default function TradingPage() {
   const tradesThisMonth = 142;
 
   return (
-    <>
+    <AuthLayout>
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -80,6 +81,6 @@ export default function TradingPage() {
           </CardContent>
         </Card>
       </div>
-    </>
+    </AuthLayout>
   );
 }

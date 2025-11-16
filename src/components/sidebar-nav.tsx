@@ -21,10 +21,16 @@ import {
   HelpCircle,
 } from "lucide-react"
 
+// Assuming a simple isAdmin flag for now. This would come from your user data.
+const isAdmin = true; 
+
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/portfolio", label: "Portfolio", icon: PieChart },
   { href: "/trading", label: "Trading", icon: ArrowLeftRight },
+]
+
+const adminLinks = [
   { href: "/management", label: "Management", icon: Users },
 ]
 
@@ -35,6 +41,7 @@ const bottomLinks = [
 
 export function SidebarNav() {
   const pathname = usePathname()
+  const visibleLinks = isAdmin ? [...links, ...adminLinks] : links;
 
   return (
     <>
@@ -47,7 +54,7 @@ export function SidebarNav() {
       <Separator />
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {links.map((link) => (
+          {visibleLinks.map((link) => (
             <SidebarMenuItem key={link.href}>
               <Link href={link.href} className="w-full">
                 <SidebarMenuButton

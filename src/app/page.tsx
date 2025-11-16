@@ -1,3 +1,4 @@
+import { AuthLayout } from "@/components/auth-layout";
 import {
   Card,
   CardContent,
@@ -19,7 +20,7 @@ export default function DashboardPage() {
   const totalPl_percent = 12.08;
 
   return (
-    <>
+    <AuthLayout>
       <h1 className="text-2xl font-semibold leading-none tracking-tight text-center md:text-left">Dashboard</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -111,6 +112,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-    </>
+    </AuthLayout>
   );
 }
