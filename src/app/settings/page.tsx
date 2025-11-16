@@ -1,10 +1,12 @@
 'use client';
 
+import * as React from 'react';
 import { AuthLayout } from '@/components/auth-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
@@ -62,10 +64,10 @@ export default function SettingsPage() {
     if (!user || !userDocRef) return;
     
     try {
-      // Update Firebase Auth profile
-      await updateProfile(user, { displayName: values.name });
+      if (auth.currentUser) {
+        await updateProfile(auth.currentUser, { displayName: values.name });
+      }
       
-      // Update Firestore document
       await updateDoc(userDocRef, { name: values.name });
 
       toast({
@@ -82,10 +84,10 @@ export default function SettingsPage() {
   }
   
   async function onPasswordSubmit(values: z.infer<typeof passwordFormSchema>) {
-    if (!user) return;
+    if (!auth.currentUser) return;
 
     try {
-      await updatePassword(user, values.newPassword);
+      await updatePassword(auth.currentUser, values.newPassword);
       toast({
         title: 'Password Updated',
         description: 'Your password has been changed successfully.',
