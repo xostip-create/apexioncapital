@@ -81,7 +81,7 @@ export function SidebarNav() {
         <SidebarMenu>
           {bottomLinks.map((link) => (
              <SidebarMenuItem key={link.href}>
-              <Link href="#" className="w-full">
+              <Link href={link.href} className="w-full">
                  <SidebarMenuButton
                   isActive={pathname === link.href}
                   tooltip={link.label}
