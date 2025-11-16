@@ -22,10 +22,4 @@ export const users: User[] = [
 
 export const recentTransactions: { id: string, name: string, email: string, avatarId: string, amount: number, type: 'deposit' | 'withdrawal'}[] = [];
 
-export const portfolioAssets = [
-  { id: "BTC", name: "Bitcoin", ticker: "BTC", category: "Crypto", value: 35693.82, allocation: 40, change: 2.5, icon: "Bitcoin" },
-  { id: "ETH", name: "Ethereum", ticker: "ETH", category: "Crypto", value: 22308.64, allocation: 25, change: -1.2, icon: "Pocket" },
-  { id: "AAPL", name: "Apple Inc.", ticker: "AAPL", category: "Stocks", value: 17846.91, allocation: 20, change: 1.8, icon: "Apple" },
-  { id: "GOOGL", name: "Alphabet Inc.", ticker: "GOOGL", category: "Stocks", value: 8923.46, allocation: 10, change: 0.5, icon: "gem" },
-  { id: "USDT", name: "Tether", ticker: "USDT", category: "Stablecoin", value: 4461.73, allocation: 5, change: 0.0, icon: "CircleDollarSign" },
-];
+export const portfolioAssets: any[] = [];

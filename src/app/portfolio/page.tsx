@@ -1,3 +1,5 @@
+'use client';
+
 import { AuthLayout } from "@/components/auth-layout";
 import { PortfolioAllocationChart } from "@/components/portfolio/portfolio-allocation-chart";
 import { PortfolioAssetsTable } from "@/components/portfolio/portfolio-assets-table";
@@ -8,12 +10,37 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { portfolioAssets } from "@/lib/data";
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection } from "firebase/firestore";
 import { formatCurrency } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export type Asset = {
+  id: string;
+  name: string;
+  ticker: string;
+  category: string;
+  value: number;
+  allocation: number;
+  change: number;
+  icon: string;
+};
 
 export default function PortfolioPage() {
-  const totalValue = portfolioAssets.reduce((sum, asset) => sum + asset.value, 0);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
+  const assetsRef = useMemoFirebase(
+    () => (user ? collection(firestore, "users", user.uid, "assets") : null),
+    [user, firestore]
+  );
+  const { data: portfolioAssets, isLoading } = useCollection<Asset>(assetsRef);
+
+  const totalValue = useMemoFirebase(
+    () => portfolioAssets?.reduce((sum, asset) => sum + asset.value, 0) ?? 0,
+    [portfolioAssets]
+  );
+  
   return (
     <AuthLayout>
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
@@ -24,7 +51,11 @@ export default function PortfolioPage() {
                 <CardDescription>The current total value of your portfolio.</CardDescription>
               </CardHeader>
               <CardContent>
-                <p className="text-3xl font-bold">{formatCurrency(totalValue)}</p>
+                {isLoading ? (
+                  <Skeleton className="h-8 w-3/4" />
+                ) : (
+                  <p className="text-3xl font-bold">{formatCurrency(totalValue)}</p>
+                )}
               </CardContent>
             </Card>
             <Card>
@@ -33,7 +64,7 @@ export default function PortfolioPage() {
                 <CardDescription>How your investments are distributed.</CardDescription>
               </CardHeader>
               <CardContent>
-                <PortfolioAllocationChart />
+                <PortfolioAllocationChart portfolioAssets={portfolioAssets} isLoading={isLoading} />
               </CardContent>
             </Card>
         </div>
@@ -44,7 +75,7 @@ export default function PortfolioPage() {
                     <CardDescription>A detailed list of all assets in your portfolio.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <PortfolioAssetsTable />
+                    <PortfolioAssetsTable portfolioAssets={portfolioAssets} isLoading={isLoading} />
                 </CardContent>
             </Card>
         </div>

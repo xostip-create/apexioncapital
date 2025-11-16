@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -7,9 +9,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Progress } from "@/components/ui/progress"
-import { portfolioAssets } from "@/lib/data"
 import { formatCurrency, formatPercentage } from "@/lib/utils"
 import { Bitcoin, Pocket, Apple, Gem, CircleDollarSign, TrendingUp, TrendingDown } from "lucide-react"
+import { Skeleton } from "../ui/skeleton"
+import type { Asset } from "@/app/portfolio/page";
 
 const iconMap = {
     Bitcoin: <Bitcoin className="h-6 w-6" />,
@@ -19,8 +22,60 @@ const iconMap = {
     CircleDollarSign: <CircleDollarSign className="h-6 w-6" />
 }
 
-export function PortfolioAssetsTable() {
-  const totalValue = portfolioAssets.reduce((sum, asset) => sum + asset.value, 0);
+type PortfolioAssetsTableProps = {
+  portfolioAssets: Asset[] | null;
+  isLoading: boolean;
+};
+
+
+export function PortfolioAssetsTable({ portfolioAssets, isLoading }: PortfolioAssetsTableProps) {
+  if (isLoading) {
+    return (
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-[250px]">Asset</TableHead>
+              <TableHead>Value</TableHead>
+              <TableHead>24h Change</TableHead>
+              <TableHead className="text-right">Allocation</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Array.from({ length: 3 }).map((_, i) => (
+              <TableRow key={i}>
+                <TableCell>
+                  <div className="flex items-center gap-4">
+                    <Skeleton className="h-10 w-10 rounded-md" />
+                    <div>
+                      <Skeleton className="h-4 w-20 mb-1" />
+                      <Skeleton className="h-3 w-10" />
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                <TableCell className="text-right">
+                  <div className="flex flex-col items-end gap-1">
+                    <Skeleton className="h-4 w-12" />
+                    <Skeleton className="h-1 w-20" />
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  }
+
+  if (!portfolioAssets || portfolioAssets.length === 0) {
+    return (
+      <div className="flex h-[200px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
+          <p className="text-muted-foreground">You have no assets in your portfolio yet.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-md border">

@@ -71,6 +71,21 @@
         "portfolioValue": { "type": "number", "description": "The total portfolio value at the end of that day." }
       },
       "required": ["date", "profit", "portfolioValue"]
+    },
+    "Asset": {
+      "title": "Asset",
+      "description": "Represents a single asset in a user's portfolio.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the asset." },
+        "ticker": { "type": "string", "description": "The ticker symbol of the asset." },
+        "category": { "type": "string", "description": "The category of the asset (e.g., Crypto, Stocks)." },
+        "value": { "type": "number", "description": "The current market value of the user's holding." },
+        "allocation": { "type": "number", "description": "The percentage of the portfolio this asset represents." },
+        "change": { "type": "number", "description": "The 24-hour price change percentage." },
+        "icon": { "type": "string", "description": "The name of the lucide-react icon for the asset." }
+      },
+      "required": ["name", "ticker", "value", "allocation", "change", "icon"]
     }
   },
   "auth": {
@@ -96,6 +111,10 @@
     "/users/{userId}/tradingPerformance/{performanceId}": {
       "schema": { "$ref": "#/entities/TradingPerformance" },
       "description": "Stores daily trading performance snapshots for each user."
+    },
+    "/users/{userId}/assets/{assetId}": {
+      "schema": { "$ref": "#/entities/Asset" },
+      "description": "Stores the assets held by each user."
     }
   }
 }
