@@ -1,8 +1,9 @@
 export const firebaseConfig = {
-  "projectId": "studio-7291424793-e459d",
-  "appId": "1:408425443172:web:dae2b78fdb8655a86f1471",
-  "apiKey": "AIzaSyAh7-asrIDU_DGeIQK2kKYgnBO_ok21GJo",
-  "authDomain": "studio-7291424793-e459d.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "408425443172"
+  apiKey: "AIzaSyCBvUx4rGGzn5cQjWFBOh27j4YdDabFo7I",
+  authDomain: "apexioncapital-dc53f.firebaseapp.com",
+  projectId: "apexioncapital-dc53f",
+  storageBucket: "apexioncapital-dc53f.appspot.com",
+  messagingSenderId: "586964032304",
+  appId: "1:586964032304:web:3f81911ddaaa7d7a0146f5",
+  measurementId: "G-L2Z7SG1RTZ"
 };
