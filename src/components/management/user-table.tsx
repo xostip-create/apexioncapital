@@ -38,7 +38,7 @@ export function UserTable() {
   
   return (
     <>
-      <div className="rounded-md border overflow-x-auto">
+      <div className="relative w-full overflow-auto rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
