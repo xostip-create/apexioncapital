@@ -116,6 +116,11 @@ export default function LoginPage() {
               Sign up
             </Link>
           </div>
+          <div className="mt-4 text-center text-sm text-muted-foreground">
+            <Link href="/admin/login" className="underline">
+              Admin Login
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>
