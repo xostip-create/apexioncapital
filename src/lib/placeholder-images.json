@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "Avatar for a male user",
+      "imageUrl": "https://images.unsplash.com/photo-1522556189639-b150ed9c4330?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtYW4lMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjMyODUxOTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man portrait"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "Avatar for a female user",
+      "imageUrl": "https://images.unsplash.com/photo-1592621385612-4d7129426394?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx3b21hbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc2MzIxODk3Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman portrait"
+    },
+    {
+      "id": "user-avatar-3",
+      "description": "Avatar for a male user",
+      "imageUrl": "https://images.unsplash.com/photo-1577375729152-4c8b5fcda381?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwZXJzb24lMjBkZXZlbG9wZXJ8ZW58MHx8fHwxNzYzMzI0ODIwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person developer"
+    },
+    {
+      "id": "user-avatar-4",
+      "description": "Avatar for a female user",
+      "imageUrl": "https://images.unsplash.com/photo-1661955556647-83b95b08f1e3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8d29tYW4lMjBidXNpbmVzc3xlbnwwfHx8fDE3NjMzMDQ4NDV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman business"
+    },
+    {
+      "id": "user-avatar-5",
+      "description": "Avatar for a male user",
+      "imageUrl": "https://images.unsplash.com/photo-1616442690473-2ec0c452715c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxtYW4lMjBnbGFzc2VzfGVufDB8fHx8MTc2MzI2NzU0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man glasses"
+    },
+    {
+      "id": "user-avatar-6",
+      "description": "Avatar for a female user",
+      "imageUrl": "https://images.unsplash.com/photo-1572863141204-83031c77e65a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8d29tYW4lMjBzbWlsZXxlbnwwfHx8fDE3NjMyMzU3MjZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman smile"
+    },
+    {
+      "id": "user-avatar-7",
+      "description": "Avatar for a male user",
+      "imageUrl": "https://images.unsplash.com/photo-1491554150239-a9062e24de5c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtYW4lMjBuYXR1cmV8ZW58MHx8fHwxNzYzMzAxMTcxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "man nature"
+    },
+    {
+      "id": "user-avatar-8",
+      "description": "Avatar for a female user",
+      "imageUrl": "https://images.unsplash.com/photo-1656613963299-b1ac79e07ee0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3b21hbiUyMGNpdHl8ZW58MHx8fHwxNzYzMjY4MTQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "woman city"
+    },
+    {
+      "id": "corp-logo-1",
+      "description": "Corporate logo",
+      "imageUrl": "https://images.unsplash.com/photo-1744390166675-966abed5fcc8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxsb2dvJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzYzMjg4NjMyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo abstract"
+    },
+    {
+      "id": "corp-logo-2",
+      "description": "Corporate logo",
+      "imageUrl": "https://images.unsplash.com/photo-1691737830842-8f79fa82a359?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsb2dvJTIwc2hhcGV8ZW58MHx8fHwxNzYzMzI0ODIwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "logo shape"
+    }
+  ]
 }

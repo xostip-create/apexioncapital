@@ -1,3 +1,117 @@
-export default function Home() {
-  return <></>;
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { BalanceChart } from "@/components/dashboard/balance-chart";
+import { RecentTransactions } from "@/components/dashboard/recent-transactions";
+import { formatCurrency } from "@/lib/utils";
+import { ArrowUpRight, ArrowDownRight, CircleDollarSign } from "lucide-react";
+import { Header } from "@/components/header";
+
+export default function DashboardPage() {
+  const totalBalance = 125839.23;
+  const portfolioValue = 89234.56;
+  const pl24h = 1230.78;
+  const pl24h_percent = 1.4;
+  const totalPl = 15203.21;
+  const totalPl_percent = 12.08;
+
+  return (
+    <>
+      <Header title="Dashboard" />
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
+            <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{formatCurrency(totalBalance)}</div>
+            <p className="text-xs text-muted-foreground">
+              Your entire account value
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">
+              Portfolio Value
+            </CardTitle>
+            <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {formatCurrency(portfolioValue)}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Sum of all your investments
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">24h P/L</CardTitle>
+            {pl24h > 0 ? (
+              <ArrowUpRight className="h-4 w-4 text-accent" />
+            ) : (
+              <ArrowDownRight className="h-4 w-4 text-destructive" />
+            )}
+          </CardHeader>
+          <CardContent>
+            <div className={`text-2xl font-bold ${pl24h > 0 ? 'text-accent' : 'text-destructive'}`}>
+              {pl24h > 0 ? '+' : ''}{formatCurrency(pl24h)}
+            </div>
+            <p className={`text-xs ${pl24h > 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
+              {pl24h_percent}% vs last day
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Total P/L</CardTitle>
+             {totalPl > 0 ? (
+              <ArrowUpRight className="h-4 w-4 text-accent" />
+            ) : (
+              <ArrowDownRight className="h-4 w-4 text-destructive" />
+            )}
+          </CardHeader>
+          <CardContent>
+            <div className={`text-2xl font-bold ${totalPl > 0 ? 'text-accent' : 'text-destructive'}`}>
+              {totalPl > 0 ? '+' : ''}{formatCurrency(totalPl)}
+            </div>
+            <p className={`text-xs ${totalPl > 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
+              +{totalPl_percent}% all-time
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
+          <CardHeader>
+            <CardTitle>Balance History</CardTitle>
+            <CardDescription>
+              A summary of your account value over the last 30 days.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pl-2">
+            <BalanceChart />
+          </CardContent>
+        </Card>
+        <Card className="lg:col-span-3">
+          <CardHeader>
+            <CardTitle>Recent Transactions</CardTitle>
+            <CardDescription>
+              Your most recent deposits and withdrawals.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RecentTransactions />
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
 }
