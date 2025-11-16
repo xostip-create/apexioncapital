@@ -9,7 +9,6 @@ import { BalanceChart } from "@/components/dashboard/balance-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { formatCurrency } from "@/lib/utils";
 import { ArrowUpRight, ArrowDownRight, CircleDollarSign } from "lucide-react";
-import { Header } from "@/components/header";
 
 export default function DashboardPage() {
   const totalBalance = 125839.23;
@@ -21,7 +20,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <Header title="Dashboard" />
+      <h1 className="text-2xl font-semibold leading-none tracking-tight text-center md:text-left">Dashboard</h1>
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
