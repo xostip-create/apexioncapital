@@ -10,21 +10,25 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/firebase';
-import { useEffect } from 'react';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useEffect, useState } from 'react';
 import { Logo } from '@/components/logo';
+import { doc, getDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 });
 
-const ADMIN_UID = "gHZ9n7s2b9X8fJ2kP3s5t8YxVOE2";
+interface UserProfile {
+  role?: 'SuperAdmin' | 'User';
+}
 
 export default function AdminLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -34,32 +38,45 @@ export default function AdminLoginPage() {
     },
   });
 
+  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
+
   useEffect(() => {
-    if (!isUserLoading && user && user.uid === ADMIN_UID) {
-      router.push('/admin/dashboard');
+    if (!isUserLoading && user && firestore) {
+      const userProfileRef = doc(firestore, 'users', user.uid);
+      getDoc(userProfileRef).then((docSnap) => {
+        if (docSnap.exists() && docSnap.data()?.role === 'SuperAdmin') {
+          router.push('/admin/dashboard');
+        } else {
+          setIsCheckingAdmin(false);
+        }
+      });
+    } else if (!isUserLoading) {
+      setIsCheckingAdmin(false);
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, firestore]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       const auth = getAuth();
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       
-      if (userCredential.user.uid !== ADMIN_UID) {
+      const userProfileRef = doc(firestore, 'users', userCredential.user.uid);
+      const docSnap = await getDoc(userProfileRef);
+
+      if (docSnap.exists() && docSnap.data()?.role === 'SuperAdmin') {
+        toast({
+          title: 'Admin Login Successful',
+          description: 'Welcome to the admin panel.',
+        });
+        router.push('/admin/dashboard');
+      } else {
         await auth.signOut();
         toast({
           variant: 'destructive',
           title: 'Unauthorized',
           description: 'You are not authorized to access the admin panel.',
         });
-        return;
       }
-      
-      toast({
-        title: 'Admin Login Successful',
-        description: 'Welcome to the admin panel.',
-      });
-      router.push('/admin/dashboard');
     } catch (error: any) {
       toast({
         variant: 'destructive',
@@ -69,7 +86,7 @@ export default function AdminLoginPage() {
     }
   }
   
-  if (isUserLoading || (user && user.uid === ADMIN_UID)) {
+  if (isUserLoading || isCheckingAdmin) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading...</p>

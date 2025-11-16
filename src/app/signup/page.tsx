@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { getAuth, createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
-import { getFirestore, doc, setDoc } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, getDocs, collection, query, limit } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
@@ -46,10 +46,19 @@ export default function SignupPage() {
     try {
       const auth = getAuth();
       const firestore = getFirestore();
+
+      // Check if any user exists
+      const usersCollectionRef = collection(firestore, 'users');
+      const q = query(usersCollectionRef, limit(1));
+      const querySnapshot = await getDocs(q);
+      const isFirstUser = querySnapshot.empty;
+
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const newUser = userCredential.user;
 
       await updateProfile(newUser, { displayName: values.name });
+
+      const userRole = isFirstUser ? 'SuperAdmin' : 'User';
 
       // Create a user profile document in Firestore
       await setDoc(doc(firestore, "users", newUser.uid), {
@@ -57,12 +66,13 @@ export default function SignupPage() {
         name: values.name,
         balance: 0,
         status: "Active",
-        avatarId: `user-avatar-${Math.ceil(Math.random() * 8)}`
+        avatarId: `user-avatar-${Math.ceil(Math.random() * 8)}`,
+        role: userRole,
       });
 
       toast({
         title: 'Account Created',
-        description: "You've been successfully signed up.",
+        description: `You've been successfully signed up as a ${userRole}.`,
       });
       router.push('/');
     } catch (error: any) {

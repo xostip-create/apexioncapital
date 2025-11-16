@@ -1,24 +1,41 @@
 'use client';
 
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { getAuth, signOut } from 'firebase/auth';
 import { Logo } from '@/components/logo';
 import { LogOut } from 'lucide-react';
+import { doc } from 'firebase/firestore';
 
-const ADMIN_UID = "gHZ9n7s2b9X8fJ2kP3s5t8YxVOE2";
+interface UserProfile {
+  role?: 'SuperAdmin' | 'User';
+}
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
   const router = useRouter();
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const isLoading = isUserLoading || isProfileLoading;
+
   useEffect(() => {
-    if (!isUserLoading && (!user || user.uid !== ADMIN_UID)) {
-      router.push('/admin/login');
+    if (!isLoading) {
+      if (!user || userProfile?.role !== 'SuperAdmin') {
+        router.push('/admin/login');
+      } else {
+        setIsAuthorized(true);
+      }
     }
-  }, [user, isUserLoading, router]);
+  }, [user, userProfile, isLoading, router]);
 
   const handleLogout = async () => {
     const auth = getAuth();
@@ -26,7 +43,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push('/admin/login');
   };
 
-  if (isUserLoading || !user || user.uid !== ADMIN_UID) {
+  if (isLoading || !isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading or redirecting...</p>

@@ -26,9 +26,14 @@
         "avatarId": {
           "type": "string",
           "description": "ID for the user's avatar image."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["SuperAdmin", "User"],
+          "description": "The role of the user."
         }
       },
-      "required": ["email", "balance", "status"]
+      "required": ["email", "balance", "status", "role"]
     },
     "BalanceHistory": {
       "title": "Balance History",
