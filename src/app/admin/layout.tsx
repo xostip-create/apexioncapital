@@ -63,11 +63,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   // If the user is a SuperAdmin, show the layout. Otherwise, they will be redirected by the useEffect.
   // We can return null or a loading indicator while the redirect happens to prevent content flash.
   if (userProfile?.role !== 'SuperAdmin') {
-    return (
-        <div className="flex items-center justify-center min-h-screen bg-background">
-            <p>Redirecting...</p>
-        </div>
-    );
+    return null;
   }
 
   return (
