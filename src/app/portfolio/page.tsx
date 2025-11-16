@@ -14,7 +14,7 @@ export default function PortfolioPage() {
   const totalValue = portfolioAssets.reduce((sum, asset) => sum + asset.value, 0);
 
   return (
-    <div className="grid gap-4 md:grid-cols-1 lg:grid-cols-7">
+    <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
       <div className="lg:col-span-2 space-y-4">
           <Card>
             <CardHeader>

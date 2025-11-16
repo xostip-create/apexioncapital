@@ -25,7 +25,7 @@ export function RecentTransactions() {
             <p className="text-sm font-medium leading-none truncate">{transaction.name}</p>
             <p className="text-sm text-muted-foreground truncate">{transaction.email}</p>
           </div>
-          <div className="ml-auto font-medium flex items-center gap-2">
+          <div className="ml-auto font-medium flex items-center gap-2 flex-wrap justify-end">
             {transaction.type === 'deposit' ? <ArrowUpRight className="h-4 w-4 text-accent" /> : <ArrowDownLeft className="h-4 w-4 text-destructive" />}
             <span className={`whitespace-nowrap ${transaction.type === 'deposit' ? 'text-accent' : 'text-destructive'}`}>
                 {transaction.type === 'deposit' ? '+' : '-'}
