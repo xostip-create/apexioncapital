@@ -52,7 +52,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Skeleton className="h-8 w-24" />
         </header>
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
-            <p>Loading...</p>
+            <div className="flex items-center justify-center">
+                <p>Loading...</p>
+            </div>
         </main>
       </div>
     );
