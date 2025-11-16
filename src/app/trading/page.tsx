@@ -69,8 +69,10 @@ export default function TradingPage() {
             <CardTitle>Performance History</CardTitle>
             <CardDescription>Daily profit/loss and portfolio value over the last 30 days.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <PerformanceHistoryChart />
+          <CardContent className="overflow-x-auto">
+            <div className="min-w-[600px]">
+              <PerformanceHistoryChart />
+            </div>
           </CardContent>
         </Card>
         <Card>
@@ -78,8 +80,8 @@ export default function TradingPage() {
             <CardTitle>Trade History</CardTitle>
             <CardDescription>A log of the most recent trading activities.</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="relative w-full overflow-auto">
+          <CardContent className="overflow-x-auto">
+            <div className="min-w-[600px]">
               <TradeHistoryTable />
             </div>
           </CardContent>
