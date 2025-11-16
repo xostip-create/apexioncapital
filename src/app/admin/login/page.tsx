@@ -45,21 +45,16 @@ export default function AdminLoginPage() {
   });
 
   useEffect(() => {
-    // If data is still loading, do nothing.
-    if (isUserLoading || isProfileLoading) {
-      return;
-    }
-
-    // If a SuperAdmin is already logged in, redirect them to the dashboard.
-    if (user && userProfile?.role === 'SuperAdmin') {
-      router.push('/admin/dashboard');
+    const isLoading = isUserLoading || isProfileLoading;
+    if (isLoading) {
+      return; // Do nothing while loading
     }
     
-    // If a non-admin user is logged in, sign them out.
-    // This allows an admin to log in without being blocked.
-    if (user && userProfile?.role !== 'SuperAdmin') {
-      const auth = getAuth();
-      signOut(auth);
+    if (user && userProfile?.role === 'SuperAdmin') {
+      router.push('/admin/dashboard');
+    } else if (user && userProfile?.role !== 'SuperAdmin') {
+      // If a non-admin is logged in, sign them out to allow admin login
+      signOut(getAuth());
     }
   }, [user, userProfile, isUserLoading, isProfileLoading, router]);
 
@@ -75,10 +70,9 @@ export default function AdminLoginPage() {
     }
     try {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const userProfileRef = doc(firestore, 'users', userCredential.user.uid);
-      const docSnap = await getDoc(userProfileRef);
+      const userDocSnap = await getDoc(doc(firestore, 'users', userCredential.user.uid));
 
-      if (docSnap.exists() && docSnap.data()?.role === 'SuperAdmin') {
+      if (userDocSnap.exists() && userDocSnap.data()?.role === 'SuperAdmin') {
         toast({
           title: 'Admin Login Successful',
           description: 'Welcome to the admin panel.',
@@ -101,10 +95,10 @@ export default function AdminLoginPage() {
     }
   }
 
-  // If the user is being checked, or if they are a SuperAdmin (and will be redirected),
-  // show a loading screen. Everyone else (unauthenticated users or non-admins who will be signed out)
-  // should see the login form.
-  if (isUserLoading || (user && userProfile?.role === 'SuperAdmin')) {
+  // Show a loading state ONLY if we are actively checking the user and they might be a SuperAdmin.
+  // Otherwise, if there's no user, we should show the login form immediately.
+  const isLoading = isUserLoading || (user && isProfileLoading);
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading...</p>
@@ -112,6 +106,13 @@ export default function AdminLoginPage() {
     );
   }
 
+  // If a SuperAdmin is logged in, they will be redirected by the useEffect.
+  // This prevents the login page from flashing before the redirect.
+  if (user && userProfile?.role === 'SuperAdmin') {
+    return null;
+  }
+  
+  // Render the login form for unauthenticated users or non-admins who have been logged out.
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex items-center gap-2">
