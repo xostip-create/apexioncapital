@@ -8,11 +8,10 @@ import { useToast } from '@/hooks/use-toast';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, signInWithEmailAndPassword } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { useUser, useFirestore } from '@/firebase';
-import { useEffect, useState } from 'react';
 import { Logo } from '@/components/logo';
+import { useFirestore } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 
 const formSchema = z.object({
@@ -23,7 +22,6 @@ const formSchema = z.object({
 export default function AdminLoginPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -33,38 +31,6 @@ export default function AdminLoginPage() {
       password: '',
     },
   });
-
-  const [isCheckingUser, setIsCheckingUser] = useState(true);
-
-  useEffect(() => {
-    if (isUserLoading) {
-      return; // Wait until user loading is complete
-    }
-
-    if (!user) {
-      setIsCheckingUser(false); // No user logged in, safe to show login form
-      return;
-    }
-
-    if (user && firestore) {
-      const userProfileRef = doc(firestore, 'users', user.uid);
-      getDoc(userProfileRef).then((docSnap) => {
-        if (docSnap.exists() && docSnap.data()?.role === 'SuperAdmin') {
-          // It's an admin, redirect to dashboard
-          router.push('/admin/dashboard');
-        } else {
-          // It's a non-admin user, sign them out so an admin can log in
-          const auth = getAuth();
-          signOut(auth).finally(() => {
-            setIsCheckingUser(false);
-          });
-        }
-      }).catch(() => {
-         // Error fetching profile, assume not admin and allow login attempt
-         setIsCheckingUser(false);
-      });
-    }
-  }, [user, isUserLoading, router, firestore]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     const auth = getAuth();
@@ -88,7 +54,7 @@ export default function AdminLoginPage() {
         });
         router.push('/admin/dashboard');
       } else {
-        // If they logged in but are not an admin, sign them out immediately
+        const { signOut } = await import('firebase/auth');
         await signOut(auth);
         toast({
           variant: 'destructive',
@@ -103,14 +69,6 @@ export default function AdminLoginPage() {
         description: error.message,
       });
     }
-  }
-  
-  if (isUserLoading || isCheckingUser) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <p>Loading...</p>
-      </div>
-    );
   }
 
   return (

@@ -4,7 +4,6 @@ import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { getAuth, signOut } from 'firebase/auth';
 import { Logo } from '@/components/logo';
 import { LogOut } from 'lucide-react';
 import { doc } from 'firebase/firestore';
@@ -23,29 +22,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     [user, firestore]
   );
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
-
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  
+  const [authStatus, setAuthStatus] = useState<'loading' | 'authorized' | 'unauthorized'>('loading');
 
   useEffect(() => {
-    const isLoading = isUserLoading || (user && isProfileLoading);
+    const isLoading = isUserLoading || isProfileLoading;
     if (isLoading) {
-      return; // Wait until all data is loaded
+      setAuthStatus('loading');
+      return; 
     }
 
     if (!user || userProfile?.role !== 'SuperAdmin') {
+      setAuthStatus('unauthorized');
       router.push('/admin/login');
     } else {
-      setIsAuthorized(true);
+      setAuthStatus('authorized');
     }
   }, [user, isUserLoading, userProfile, isProfileLoading, router]);
 
   const handleLogout = async () => {
+    const { getAuth, signOut } = await import('firebase/auth');
     const auth = getAuth();
     await signOut(auth);
     router.push('/admin/login');
   };
   
-  if (!isAuthorized) {
+  if (authStatus !== 'authorized') {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading or redirecting...</p>
