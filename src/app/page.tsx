@@ -1,3 +1,5 @@
+'use client';
+
 import { AuthLayout } from "@/components/auth-layout";
 import {
   Card,
@@ -10,14 +12,35 @@ import { BalanceChart } from "@/components/dashboard/balance-chart";
 import { RecentTransactions } from "@/components/dashboard/recent-transactions";
 import { formatCurrency } from "@/lib/utils";
 import { ArrowUpRight, ArrowDownRight, CircleDollarSign } from "lucide-react";
+import { useDoc, useFirestore, useUser, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface UserProfile {
+  name: string;
+  email: string;
+  balance: number;
+  status: string;
+}
 
 export default function DashboardPage() {
-  const totalBalance = 125839.23;
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, "users", user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading } = useDoc<UserProfile>(userProfileRef);
+
+  // Placeholder data, will be replaced or made dynamic later
   const portfolioValue = 89234.56;
   const pl24h = 1230.78;
   const pl24h_percent = 1.4;
   const totalPl = 15203.21;
   const totalPl_percent = 12.08;
+  
+  const totalBalance = userProfile?.balance ?? 0;
 
   return (
     <AuthLayout>
@@ -29,7 +52,11 @@ export default function DashboardPage() {
             <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatCurrency(totalBalance)}</div>
+            {isLoading ? (
+              <Skeleton className="h-8 w-3/4" />
+            ) : (
+              <div className="text-2xl font-bold">{formatCurrency(totalBalance)}</div>
+            )}
             <p className="text-xs text-muted-foreground">
               Your entire account value
             </p>
