@@ -6,9 +6,16 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { balanceHistory } from "@/lib/data"
+import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase"
 import { formatCurrency } from "@/lib/utils"
+import { collection, query, orderBy, limit } from "firebase/firestore"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import { Skeleton } from "../ui/skeleton"
+
+type BalanceHistoryEntry = {
+  date: string;
+  balance: number;
+};
 
 const chartConfig = {
   balance: {
@@ -18,11 +25,44 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function BalanceChart() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const balanceHistoryRef = useMemoFirebase(
+    () => user ? collection(firestore, "users", user.uid, "balanceHistory") : null,
+    [user, firestore]
+  );
+
+  const balanceHistoryQuery = useMemoFirebase(
+    () => balanceHistoryRef ? query(balanceHistoryRef, orderBy("date", "desc"), limit(30)) : null,
+    [balanceHistoryRef]
+  );
+
+  const { data: balanceHistory, isLoading } = useCollection<BalanceHistoryEntry>(balanceHistoryQuery);
+
+  const sortedHistory = useMemoFirebase(
+      () => balanceHistory ? [...balanceHistory].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) : [],
+      [balanceHistory]
+  );
+  
+  if (isLoading) {
+    return <Skeleton className="h-[200px] w-full" />
+  }
+
+  if (!balanceHistory || balanceHistory.length === 0) {
+    return (
+      <div className="flex min-h-[200px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
+        <p className="text-muted-foreground">No balance history yet. Check back later!</p>
+      </div>
+    );
+  }
+
+
   return (
     <ChartContainer config={chartConfig} className="min-h-[200px] w-full">
       <AreaChart
         accessibilityLayer
-        data={balanceHistory}
+        data={sortedHistory}
         margin={{
           left: 12,
           right: 12,

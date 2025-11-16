@@ -20,15 +20,6 @@ export const users: User[] = [
   { id: "USR008", name: "Laura Taylor", email: "laura.t@example.com", avatarId: "user-avatar-8", balance: 500.00, status: "Inactive" },
 ];
 
-export const balanceHistory = Array.from({ length: 30 }, (_, i) => {
-  const date = new Date();
-  date.setDate(date.getDate() - (29 - i));
-  return {
-    date: date.toISOString().split('T')[0],
-    balance: 100000 + (Math.sin(i / 5) * 10000) + (Math.random() * 5000),
-  };
-});
-
 export const recentTransactions: { id: string, name: string, email: string, avatarId: string, amount: number, type: 'deposit' | 'withdrawal'}[] = [];
 
 export const portfolioAssets = [
