@@ -8,7 +8,6 @@ import { getAuth, signOut } from 'firebase/auth';
 import { Logo } from '@/components/logo';
 import { LogOut } from 'lucide-react';
 import { doc } from 'firebase/firestore';
-import { Skeleton } from '@/components/ui/skeleton';
 
 interface UserProfile {
   role?: 'SuperAdmin' | 'User';
@@ -25,20 +24,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   );
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
-  const [authStatus, setAuthStatus] = useState<'loading' | 'authorized' | 'unauthorized'>('loading');
-
   useEffect(() => {
-    const isLoading = isUserLoading || (user && isProfileLoading);
-    if (isLoading) {
-      setAuthStatus('loading');
-      return;
+    if (isUserLoading || (user && isProfileLoading)) {
+      return; // Still loading, do nothing yet
     }
 
     if (!user || userProfile?.role !== 'SuperAdmin') {
-      setAuthStatus('unauthorized');
       router.push('/admin/login');
-    } else {
-      setAuthStatus('authorized');
     }
   }, [user, isUserLoading, userProfile, isProfileLoading, router]);
 
@@ -47,8 +39,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     await signOut(auth);
     router.push('/admin/login');
   };
+  
+  const isLoading = isUserLoading || (user && isProfileLoading);
 
-  if (authStatus !== 'authorized') {
+  if (isLoading || !user || userProfile?.role !== 'SuperAdmin') {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading or redirecting...</p>
