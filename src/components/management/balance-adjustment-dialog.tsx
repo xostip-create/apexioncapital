@@ -36,24 +36,40 @@ type BalanceAdjustmentDialogProps = {
   user: User | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onBalanceUpdate: (userId: string, newBalance: number) => void;
 };
 
-export function BalanceAdjustmentDialog({ user, open, onOpenChange }: BalanceAdjustmentDialogProps) {
+export function BalanceAdjustmentDialog({ user, open, onOpenChange, onBalanceUpdate }: BalanceAdjustmentDialogProps) {
   const { toast } = useToast();
   
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      type: "increase",
-      amount: 0,
-    },
   });
 
+  React.useEffect(() => {
+    if (user) {
+      form.reset({
+        type: "increase",
+        amount: 0,
+      });
+    }
+  }, [user, form]);
+
+
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    if (!user) return;
+    
+    const currentBalance = user.balance;
+    const adjustmentAmount = values.amount;
+    const newBalance = values.type === 'increase' 
+      ? currentBalance + adjustmentAmount 
+      : currentBalance - adjustmentAmount;
+
+    onBalanceUpdate(user.id, newBalance);
+
     toast({
       title: "Balance Updated",
-      description: `${user?.name}'s balance has been adjusted.`,
+      description: `${user.name}'s balance has been adjusted to ${new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(newBalance)}.`,
     });
     onOpenChange(false);
     form.reset();

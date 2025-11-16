@@ -21,13 +21,14 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { User } from "@/lib/data"
-import { users } from "@/lib/data"
+import { users as initialUsers } from "@/lib/data"
 import { formatCurrency } from "@/lib/utils"
 import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { BalanceAdjustmentDialog } from "./balance-adjustment-dialog"
 
 export function UserTable() {
+  const [users, setUsers] = React.useState<User[]>(initialUsers);
   const [selectedUser, setSelectedUser] = React.useState<User | null>(null);
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
 
@@ -36,6 +37,15 @@ export function UserTable() {
     setIsDialogOpen(true);
   };
   
+  const handleBalanceUpdate = (userId: string, newBalance: number) => {
+    setUsers(currentUsers =>
+      currentUsers.map(user =>
+        user.id === userId ? { ...user, balance: newBalance } : user
+      )
+    );
+  };
+
+
   return (
     <>
       <div className="relative w-full overflow-auto rounded-md border">
@@ -108,6 +118,7 @@ export function UserTable() {
         user={selectedUser}
         open={isDialogOpen}
         onOpenChange={setIsDialogOpen}
+        onBalanceUpdate={handleBalanceUpdate}
       />
     </>
   )

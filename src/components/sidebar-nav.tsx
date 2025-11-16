@@ -20,9 +20,7 @@ import {
   Settings,
   HelpCircle,
 } from "lucide-react"
-
-// Assuming a simple isAdmin flag for now. This would come from your user data.
-const isAdmin = true; 
+import { useUser } from "@/firebase"
 
 const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -39,8 +37,16 @@ const bottomLinks = [
   { href: "/help", label: "Help", icon: HelpCircle },
 ]
 
+// For demo purposes, we'll hardcode an admin UID.
+// In a real app, this would be managed via custom claims or a database role.
+const ADMIN_UID = "gHZ9n7s2b9X8fJ2kP3s5t8YxVOE2"; // Replace with an actual admin UID from your Firebase project
+
 export function SidebarNav() {
   const pathname = usePathname()
+  const { user } = useUser();
+  
+  const isAdmin = user?.uid === ADMIN_UID;
+
   const visibleLinks = isAdmin ? [...links, ...adminLinks] : links;
 
   return (
