@@ -24,13 +24,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   );
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
 
+  const [isAuthorized, setIsAuthorized] = useState(false);
+
   useEffect(() => {
-    if (isUserLoading || (user && isProfileLoading)) {
-      return; // Still loading, do nothing yet
+    const isLoading = isUserLoading || (user && isProfileLoading);
+    if (isLoading) {
+      return; // Wait until all data is loaded
     }
 
     if (!user || userProfile?.role !== 'SuperAdmin') {
       router.push('/admin/login');
+    } else {
+      setIsAuthorized(true);
     }
   }, [user, isUserLoading, userProfile, isProfileLoading, router]);
 
@@ -40,9 +45,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     router.push('/admin/login');
   };
   
-  const isLoading = isUserLoading || (user && isProfileLoading);
-
-  if (isLoading || !user || userProfile?.role !== 'SuperAdmin') {
+  if (!isAuthorized) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading or redirecting...</p>
