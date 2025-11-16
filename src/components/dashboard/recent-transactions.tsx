@@ -3,6 +3,14 @@ import { formatCurrency } from "@/lib/utils"
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react"
 
 export function RecentTransactions() {
+  if (!recentTransactions || recentTransactions.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-full text-muted-foreground">
+        <p>No recent transactions.</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {recentTransactions.map((transaction) => (

@@ -29,12 +29,7 @@ export const balanceHistory = Array.from({ length: 30 }, (_, i) => {
   };
 });
 
-export const recentTransactions = [
-  { id: "TRN001", name: "Deposit", email: "Stripe", avatarId: "corp-logo-1", amount: 2000, type: "deposit" },
-  { id: "TRN002", name: "Withdrawal", email: "Bank Transfer", avatarId: "corp-logo-2", amount: 500, type: "withdrawal" },
-  { id: "TRN003", name: "Service Credit", email: "Rewards Program", avatarId: "user-avatar-1", amount: 150, type: "deposit" },
-  { id: "TRN004", name: "Rebate", email: "Cashback Offer", avatarId: "user-avatar-2", amount: 1000, type: "deposit" },
-];
+export const recentTransactions: { id: string, name: string, email: string, avatarId: string, amount: number, type: 'deposit' | 'withdrawal'}[] = [];
 
 export const portfolioAssets = [
   { id: "BTC", name: "Bitcoin", ticker: "BTC", category: "Crypto", value: 35693.82, allocation: 40, change: 2.5, icon: "Bitcoin" },
@@ -48,7 +43,7 @@ export const tradingPerformance = Array.from({ length: 30 }, (_, i) => {
   const date = new Date();
   date.setDate(date.getDate() - (29 - i));
   return {
-    date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    date: date.toLocaleString('en-US', { month: 'short', day: 'numeric' }),
     profit: (Math.sin(i / 3) * 2000) + (Math.random() * 1000) - 500,
     portfolioValue: 120000 + (Math.sin(i / 5) * 8000) + (Math.random() * 3000) + (i * 200),
   };
