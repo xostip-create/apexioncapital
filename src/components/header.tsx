@@ -16,13 +16,11 @@ import {
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { User, LogOut, Settings } from "lucide-react"
 import { Button } from "./ui/button"
-import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { useUser } from "@/firebase"
 import { getAuth, signOut } from "firebase/auth"
 import { useRouter } from "next/navigation"
 
 export function Header() {
-  const userAvatar = PlaceHolderImages.find(p => p.id === 'user-avatar-1');
   const { user } = useUser();
   const router = useRouter();
 
@@ -47,7 +45,6 @@ export function Header() {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="relative h-8 w-8 rounded-full">
               <Avatar className="h-9 w-9">
-                {userAvatar && <AvatarImage src={userAvatar.imageUrl} alt={user?.displayName || 'User'} data-ai-hint={userAvatar.imageHint} />}
                 <AvatarFallback>{user?.email?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
               </Avatar>
             </Button>

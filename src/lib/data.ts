@@ -32,8 +32,8 @@ export const balanceHistory = Array.from({ length: 30 }, (_, i) => {
 export const recentTransactions = [
   { id: "TRN001", name: "Deposit", email: "Stripe", avatarId: "corp-logo-1", amount: 2000, type: "deposit" },
   { id: "TRN002", name: "Withdrawal", email: "Bank Transfer", avatarId: "corp-logo-2", amount: 500, type: "withdrawal" },
-  { id: "TRN003", name: "John Doe", email: "john.d@example.com", avatarId: "user-avatar-1", amount: 150, type: "withdrawal" },
-  { id: "TRN004", name: "Jane Smith", email: "jane.s@example.com", avatarId: "user-avatar-2", amount: 1000, type: "deposit" },
+  { id: "TRN003", name: "Service Credit", email: "Rewards Program", avatarId: "user-avatar-1", amount: 150, type: "deposit" },
+  { id: "TRN004", name: "Rebate", email: "Cashback Offer", avatarId: "user-avatar-2", amount: 1000, type: "deposit" },
 ];
 
 export const portfolioAssets = [
