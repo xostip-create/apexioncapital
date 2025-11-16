@@ -38,13 +38,13 @@ export function UserTable() {
   
   return (
     <>
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>User</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Balance</TableHead>
+              <TableHead className="whitespace-nowrap">User</TableHead>
+              <TableHead className="whitespace-nowrap">Status</TableHead>
+              <TableHead className="text-right whitespace-nowrap">Balance</TableHead>
               <TableHead>
                 <span className="sr-only">Actions</span>
               </TableHead>
@@ -62,8 +62,8 @@ export function UserTable() {
                         <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                       </Avatar>
                       <div className="grid gap-1">
-                        <p className="text-sm font-medium leading-none">{user.name}</p>
-                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                        <p className="text-sm font-medium leading-none whitespace-nowrap">{user.name}</p>
+                        <p className="text-sm text-muted-foreground whitespace-nowrap">{user.email}</p>
                       </div>
                     </div>
                   </TableCell>
@@ -75,7 +75,7 @@ export function UserTable() {
                       {user.status}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-medium">{formatCurrency(user.balance)}</TableCell>
+                  <TableCell className="text-right font-medium whitespace-nowrap">{formatCurrency(user.balance)}</TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
