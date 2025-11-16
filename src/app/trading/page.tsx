@@ -1,3 +1,5 @@
+'use client';
+
 import { AuthLayout } from "@/components/auth-layout";
 import { PerformanceHistoryChart } from "@/components/trading/performance-history-chart";
 import { TradeHistoryTable } from "@/components/trading/trade-history-table";
@@ -12,10 +14,10 @@ import { formatCurrency, formatPercentage } from "@/lib/utils";
 import { Activity, Percent, Target, TrendingUp } from "lucide-react";
 
 export default function TradingPage() {
-  const totalPL = 23580.45;
-  const winRate = 72.8;
-  const roi = 15.2;
-  const tradesThisMonth = 142;
+  const totalPL = 0;
+  const winRate = 0;
+  const roi = 0;
+  const tradesThisMonth = 0;
 
   return (
     <AuthLayout>
@@ -77,7 +79,9 @@ export default function TradingPage() {
             <CardDescription>A log of the most recent trading activities.</CardDescription>
           </CardHeader>
           <CardContent>
-            <TradeHistoryTable />
+            <div className="relative w-full overflow-auto">
+              <TradeHistoryTable />
+            </div>
           </CardContent>
         </Card>
       </div>

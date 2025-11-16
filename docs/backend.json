@@ -46,6 +46,31 @@
         }
       },
       "required": ["date", "balance"]
+    },
+    "Trade": {
+      "title": "Trade",
+      "description": "Represents a single trading action.",
+      "type": "object",
+      "properties": {
+        "pair": { "type": "string", "description": "The trading pair, e.g., BTC/USD." },
+        "type": { "type": "string", "enum": ["Buy", "Sell"], "description": "The type of the trade." },
+        "amount": { "type": "number", "description": "The amount traded." },
+        "price": { "type": "number", "description": "The price at which the trade was executed." },
+        "timestamp": { "type": "string", "format": "date-time", "description": "The time the trade occurred." },
+        "status": { "type": "string", "enum": ["Filled", "Pending", "Cancelled"], "description": "The status of the trade." }
+      },
+      "required": ["pair", "type", "amount", "price", "timestamp", "status"]
+    },
+    "TradingPerformance": {
+      "title": "Trading Performance",
+      "description": "A snapshot of daily trading performance.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "The date of the performance record." },
+        "profit": { "type": "number", "description": "The profit or loss for that day." },
+        "portfolioValue": { "type": "number", "description": "The total portfolio value at the end of that day." }
+      },
+      "required": ["date", "profit", "portfolioValue"]
     }
   },
   "auth": {
@@ -63,6 +88,14 @@
             "$ref": "#/entities/BalanceHistory"
         },
         "description": "Stores daily balance history for each user."
+    },
+    "/users/{userId}/trades/{tradeId}": {
+      "schema": { "$ref": "#/entities/Trade" },
+      "description": "Stores the trading history for each user."
+    },
+    "/users/{userId}/tradingPerformance/{performanceId}": {
+      "schema": { "$ref": "#/entities/TradingPerformance" },
+      "description": "Stores daily trading performance snapshots for each user."
     }
   }
 }

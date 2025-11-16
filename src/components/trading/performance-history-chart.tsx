@@ -1,15 +1,22 @@
 "use client"
 
-import { Bar, BarChart, ComposedChart, Line, XAxis, YAxis } from "recharts"
-
+import { Bar, ComposedChart, Line, XAxis, YAxis } from "recharts"
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart"
-import { tradingPerformance } from "@/lib/data"
 import { formatCurrency } from "@/lib/utils"
+import { useUser, useFirestore, useCollection, useMemoFirebase } from "@/firebase"
+import { collection, query, orderBy, limit } from "firebase/firestore"
+import { Skeleton } from "../ui/skeleton"
+
+type TradingPerformance = {
+  date: string;
+  profit: number;
+  portfolioValue: number;
+};
 
 const chartConfig = {
   portfolioValue: {
@@ -23,15 +30,47 @@ const chartConfig = {
 } satisfies ChartConfig
 
 export function PerformanceHistoryChart() {
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const performanceRef = useMemoFirebase(
+    () => user ? collection(firestore, 'users', user.uid, 'tradingPerformance') : null,
+    [user, firestore]
+  );
+  const performanceQuery = useMemoFirebase(
+    () => performanceRef ? query(performanceRef, orderBy("date", "desc"), limit(30)) : null,
+    [performanceRef]
+  );
+  const { data: tradingPerformance, isLoading } = useCollection<TradingPerformance>(performanceQuery);
+  const sortedPerformance = useMemoFirebase(
+    () => tradingPerformance ? [...tradingPerformance].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) : [],
+    [tradingPerformance]
+  );
+
+  if (isLoading) {
+    return <Skeleton className="h-[350px] w-full" />
+  }
+
+  if (!sortedPerformance || sortedPerformance.length === 0) {
+    return (
+        <div className="flex h-[350px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
+            <p className="text-muted-foreground">No performance data yet. Start trading to see your history.</p>
+        </div>
+    );
+  }
+
   return (
     <ChartContainer config={chartConfig} className="h-[350px] w-full">
-      <ComposedChart data={tradingPerformance}>
+      <ComposedChart data={sortedPerformance}>
         <XAxis
           dataKey="date"
           tickLine={false}
           tickMargin={10}
           axisLine={false}
-          tickFormatter={(value) => value.slice(0, 3)}
+          tickFormatter={(value) => {
+            const date = new Date(value);
+            return date.toLocaleDateString("en-US", { month: 'short', day: 'numeric' });
+          }}
         />
         <YAxis
           yAxisId="left"
