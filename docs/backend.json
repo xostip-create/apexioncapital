@@ -43,6 +43,18 @@
         "winRate": {
           "type": "number",
           "description": "The user's trading win rate percentage."
+        },
+        "pl24h": {
+          "type": "number",
+          "description": "The user's profit or loss in the last 24 hours."
+        },
+        "annualizedROI": {
+          "type": "number",
+          "description": "The projected annual return on investment."
+        },
+        "tradesThisMonth": {
+          "type": "number",
+          "description": "Total trades executed in the current month."
         }
       },
       "required": ["email", "balance", "status", "role"]

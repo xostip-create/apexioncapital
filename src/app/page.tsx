@@ -24,6 +24,7 @@ interface UserProfile {
   status: string;
   portfolioValue?: number;
   totalPL?: number;
+  pl24h?: number;
 }
 
 export default function DashboardPage() {
@@ -38,8 +39,8 @@ export default function DashboardPage() {
   const { data: userProfile, isLoading } = useDoc<UserProfile>(userProfileRef);
 
   const portfolioValue = userProfile?.portfolioValue ?? 0;
-  const pl24h = 0; // This can be calculated or fetched separately if needed
-  const pl24h_percent = 0;
+  const pl24h = userProfile?.pl24h ?? 0;
+  const pl24h_percent = portfolioValue > 0 && pl24h ? (pl24h / (portfolioValue - pl24h)) * 100 : 0;
   const totalPl = userProfile?.totalPL ?? 0;
   const totalPl_percent = portfolioValue > 0 && totalPl ? (totalPl / (portfolioValue - totalPl)) * 100 : 0;
   
@@ -95,12 +96,18 @@ export default function DashboardPage() {
               )}
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${pl24h >= 0 ? 'text-accent' : 'text-destructive'}`}>
-                {pl24h >= 0 ? '+' : ''}{formatCurrency(pl24h)}
-              </div>
-              <p className={`text-xs ${pl24h >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
-                {t('{percentage}% vs last day', { percentage: pl24h_percent.toFixed(2) })}
-              </p>
+              {isLoading ? (
+                <Skeleton className="h-8 w-3/4" />
+              ) : (
+                <>
+                  <div className={`text-2xl font-bold ${pl24h >= 0 ? 'text-accent' : 'text-destructive'}`}>
+                    {pl24h >= 0 ? '+' : ''}{formatCurrency(pl24h)}
+                  </div>
+                  <p className={`text-xs ${pl24h >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
+                    {t('{percentage}% vs last day', { percentage: pl24h_percent.toFixed(2) })}
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
           <Card>

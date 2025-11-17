@@ -37,10 +37,13 @@ const editUserSchema = z.object({
   // Dashboard
   balance: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number()),
   portfolioValue: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number()),
+  pl24h: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number()),
   
   // Trading
   totalPL: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number()),
   winRate: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number().min(0).max(100)),
+  annualizedROI: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number()),
+  tradesThisMonth: z.preprocess((val) => Number(String(val).replace(/[^0-9.-]+/g, '')), z.number().int()),
 });
 
 type EditUserFormValues = z.infer<typeof editUserSchema>;
@@ -53,6 +56,9 @@ interface UserProfile {
   portfolioValue?: number;
   totalPL?: number;
   winRate?: number;
+  pl24h?: number;
+  annualizedROI?: number;
+  tradesThisMonth?: number;
 }
 
 export default function EditUserPage({ params }: { params: { userId: string } }) {
@@ -73,8 +79,11 @@ export default function EditUserPage({ params }: { params: { userId: string } })
     defaultValues: {
       balance: 0,
       portfolioValue: 0,
+      pl24h: 0,
       totalPL: 0,
       winRate: 0,
+      annualizedROI: 0,
+      tradesThisMonth: 0,
     },
   });
 
@@ -83,8 +92,11 @@ export default function EditUserPage({ params }: { params: { userId: string } })
       form.reset({
         balance: user.balance || 0,
         portfolioValue: user.portfolioValue || 0,
+        pl24h: user.pl24h || 0,
         totalPL: user.totalPL || 0,
         winRate: user.winRate || 0,
+        annualizedROI: user.annualizedROI || 0,
+        tradesThisMonth: user.tradesThisMonth || 0,
       });
     }
   }, [user, form]);
@@ -202,6 +214,20 @@ export default function EditUserPage({ params }: { params: { userId: string } })
                 </FormItem>
               )}
             />
+             <FormField
+              control={form.control}
+              name="pl24h"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('24h P/L')}</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.01" {...field} />
+                  </FormControl>
+                  <FormDescription>{t("The user's profit or loss in the last 24 hours.")}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </CardContent>
         </Card>
         
@@ -242,17 +268,35 @@ export default function EditUserPage({ params }: { params: { userId: string } })
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="annualizedROI"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Annualized ROI (%)')}</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="0.01" {...field} />
+                  </FormControl>
+                  <FormDescription>{t('The projected annual return on investment.')}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="tradesThisMonth"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('Trades This Month')}</FormLabel>
+                  <FormControl>
+                    <Input type="number" step="1" {...field} />
+                  </FormControl>
+                  <FormDescription>{t('Total trades executed in the current month.')}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </CardContent>
-        </Card>
-
-        {/* Note on other fields */}
-        <Card className="bg-muted/50 border-dashed">
-            <CardHeader>
-                <CardTitle className="text-lg">{t('Note on Other Fields')}</CardTitle>
-                <CardDescription>
-                {t('Fields like "24h P/L", "Annualized ROI", "Trades This Month", and asset allocations are calculated dynamically from trade history and market data. They are not directly editable here.')}
-                </CardDescription>
-            </CardHeader>
         </Card>
 
       </form>

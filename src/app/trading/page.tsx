@@ -19,6 +19,8 @@ interface UserProfile {
   totalPL?: number;
   winRate?: number;
   portfolioValue?: number;
+  annualizedROI?: number;
+  tradesThisMonth?: number;
 }
 
 export default function TradingPage() {
@@ -34,9 +36,8 @@ export default function TradingPage() {
 
   const totalPL = userProfile?.totalPL ?? 0;
   const winRate = userProfile?.winRate ?? 0;
-  const portfolioValue = userProfile?.portfolioValue ?? 0;
-  const roi = portfolioValue > 0 && totalPL ? (totalPL / (portfolioValue - totalPL)) * 100 : 0;
-  const tradesThisMonth = 0; // This data would need to be calculated from trades collection
+  const roi = userProfile?.annualizedROI ?? 0;
+  const tradesThisMonth = userProfile?.tradesThisMonth ?? 0;
 
   return (
     <AuthLayout>
@@ -78,7 +79,7 @@ export default function TradingPage() {
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{tradesThisMonth}</div>
+              {isLoading ? <Skeleton className="h-7 w-12" /> : <div className="text-2xl font-bold">{tradesThisMonth}</div>}
               <p className="text-xs text-muted-foreground">{t('Total executed trades')}</p>
             </CardContent>
           </Card>
