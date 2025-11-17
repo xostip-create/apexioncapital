@@ -71,6 +71,7 @@ export default function EditUserPage({ params }: { params: { userId: string } })
     () => (firestore && params.userId ? doc(firestore, 'users', params.userId) : null),
     [firestore, params.userId]
   );
+
   const { data: user, isLoading: isUserLoading } = useDoc<UserProfile>(userDocRef);
 
   const form = useForm<EditUserFormValues>({
