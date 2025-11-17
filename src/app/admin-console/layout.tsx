@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { ADMIN_EMAIL } from '@/lib/constants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AdminConsoleHeader } from '@/components/admin-console/header';
+import TranslationWidget from '@/components/translation-widget';
 
 export default function AdminConsoleLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -44,6 +45,7 @@ export default function AdminConsoleLayout({ children }: { children: React.React
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AdminConsoleHeader />
+      <TranslationWidget />
       <main className="flex-1 p-4 sm:p-6 lg:p-8 space-y-6">
         {children}
       </main>

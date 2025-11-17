@@ -15,6 +15,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
 import { Logo } from '@/components/logo';
+import TranslationWidget from '@/components/translation-widget';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -75,7 +76,7 @@ export default function SignupPage() {
         description: `You've been successfully signed up as a ${userRole}.`,
       });
       router.push('/');
-    } catch (error: any) {
+    } catch (error: any)      {
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
@@ -95,6 +96,9 @@ export default function SignupPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+       <div className="absolute top-0 left-0 right-0">
+        <TranslationWidget />
+      </div>
        <div className="mb-8 flex items-center gap-2">
         <Logo />
         <span className="text-2xl font-semibold">ApexionCapital</span>
