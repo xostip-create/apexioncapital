@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import { AuthLayout } from '@/components/auth-layout';
 import {
   Accordion,
@@ -8,8 +9,9 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/context/translation-context';
 
-const faqs = [
+const faqsContent = [
   {
     id: 'faq-1',
     question: 'What is ApexionCapital?',
@@ -45,23 +47,42 @@ const faqs = [
   },
 ];
 
+function TranslatedText({ text }: { text: string }) {
+  const { translate } = useTranslation();
+  const [translatedText, setTranslatedText] = React.useState(text);
+
+  React.useEffect(() => {
+    let isMounted = true;
+    translate(text).then((t) => {
+      if (isMounted) {
+        setTranslatedText(t);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [text, translate]);
+
+  return <>{translatedText}</>;
+}
+
 export default function HelpPage() {
   return (
     <AuthLayout>
       <div className="max-w-4xl mx-auto">
         <Card>
           <CardHeader>
-            <CardTitle>Help & Support</CardTitle>
+            <CardTitle><TranslatedText text="Help & Support" /></CardTitle>
             <CardDescription>
-              Find answers to frequently asked questions about ApexionCapital.
+              <TranslatedText text="Find answers to frequently asked questions about ApexionCapital." />
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Accordion type="single" collapsible className="w-full">
-              {faqs.map((faq) => (
+              {faqsContent.map((faq) => (
                 <AccordionItem value={faq.id} key={faq.id}>
-                  <AccordionTrigger>{faq.question}</AccordionTrigger>
-                  <AccordionContent>{faq.answer}</AccordionContent>
+                  <AccordionTrigger><TranslatedText text={faq.question} /></AccordionTrigger>
+                  <AccordionContent><TranslatedText text={faq.answer} /></AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
