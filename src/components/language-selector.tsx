@@ -14,9 +14,6 @@ import { Languages } from 'lucide-react';
 const languages = [
   { code: 'en', name: 'English' },
   { code: 'es', name: 'Español' },
-  { code: 'fr', name: 'Français' },
-  { code: 'nl', name: 'Nederlands' },
-  { code: 'ar', name: 'العربية' },
 ];
 
 export function LanguageSelector() {
@@ -24,7 +21,7 @@ export function LanguageSelector() {
 
   return (
     <div className="w-[160px]">
-      <Select value={language} onValueChange={(value) => setLanguage(value as 'en' | 'es' | 'fr' | 'nl' | 'ar')}>
+      <Select value={language} onValueChange={(value) => setLanguage(value as 'en' | 'es')}>
         <SelectTrigger>
           <div className="flex items-center gap-2">
             <Languages className="h-4 w-4" />
