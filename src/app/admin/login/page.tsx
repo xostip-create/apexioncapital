@@ -58,7 +58,8 @@ export default function AdminLoginPage() {
       });
       router.push('/admin/dashboard');
     } catch (error: any) {
-      // If the admin user doesn't exist, we can't log in. This shouldn't happen if the admin has signed up before.
+      // This can happen if the admin user doesn't exist in Firebase Auth.
+      // The admin needs to sign up through the regular user signup form first.
       toast({
         variant: 'destructive',
         title: 'Login Failed',
@@ -67,10 +68,22 @@ export default function AdminLoginPage() {
     }
   }
 
-  if (isUserLoading || (user && user.email === ADMIN_EMAIL)) {
+  // Do not show the loading screen if the user is not logged in at all.
+  // Only show loading if we are still checking the auth state.
+  if (isUserLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p>Loading or redirecting...</p>
+        <p>Loading...</p>
+      </div>
+    );
+  }
+
+  // If a user is logged in and they are the admin, they will be redirected by the useEffect.
+  // For any other case (no user, or a non-admin user), show the login form.
+  if (user && user.email === ADMIN_EMAIL) {
+     return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <p>Redirecting to dashboard...</p>
       </div>
     );
   }
