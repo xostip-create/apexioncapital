@@ -48,10 +48,15 @@ const faqsContent = [
 ];
 
 function TranslatedText({ text }: { text: string }) {
-  const { translate } = useTranslation();
+  const { translate, language } = useTranslation();
   const [translatedText, setTranslatedText] = React.useState(text);
 
   React.useEffect(() => {
+    if (language === 'en') {
+      setTranslatedText(text);
+      return;
+    }
+    
     let isMounted = true;
     translate(text).then((t) => {
       if (isMounted) {
@@ -61,7 +66,7 @@ function TranslatedText({ text }: { text: string }) {
     return () => {
       isMounted = false;
     };
-  }, [text, translate]);
+  }, [text, translate, language]);
 
   return <>{translatedText}</>;
 }
