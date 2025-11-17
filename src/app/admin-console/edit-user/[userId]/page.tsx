@@ -164,7 +164,7 @@ export default function EditUserPage({ params }: { params: { userId: string } })
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleUpdate)} className="space-y-8">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-2xl font-semibold">{t('Edit {userName}', { userName: user.name })}</h1>
               <p className="text-muted-foreground">{user.email}</p>
