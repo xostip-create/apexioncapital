@@ -3,6 +3,7 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from "@/firebase/client-provider";
 import { TranslationProvider } from "@/context/translation-context";
+import { GlobalLoader } from "@/components/global-loader";
 
 export const metadata: Metadata = {
   title: "ApexionCapital",
@@ -27,6 +28,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <FirebaseClientProvider>
           <TranslationProvider>
+            <GlobalLoader />
             {children}
             <Toaster />
           </TranslationProvider>
