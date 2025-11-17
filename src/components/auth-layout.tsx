@@ -6,25 +6,36 @@ import { useEffect } from 'react';
 import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
 import { SidebarNav } from '@/components/sidebar-nav';
 import { Header } from '@/components/header';
+import { ADMIN_EMAIL } from '@/lib/constants';
 
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (!isUserLoading && !user) {
+    if (isUserLoading) {
+      return; // Wait until user status is resolved
+    }
+
+    if (!user) {
+      // If not logged in, redirect to login
       router.push('/login');
+    } else if (user.email === ADMIN_EMAIL) {
+      // If logged-in user is the admin, redirect away from user pages to the admin console
+      router.push('/admin-console');
     }
   }, [user, isUserLoading, router]);
 
-  if (isUserLoading || !user) {
+  // While loading, or if the user is an admin who will be redirected, show a loading screen.
+  if (isUserLoading || !user || user.email === ADMIN_EMAIL) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading...</p>
       </div>
     );
   }
-
+  
+  // If we reach here, the user is a logged-in non-admin user.
   return (
     <SidebarProvider>
       <Sidebar>
