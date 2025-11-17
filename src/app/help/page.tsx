@@ -66,7 +66,7 @@ function TranslatedText({ text }: { text: string }) {
     return () => {
       isMounted = false;
     };
-  }, [text, translate, language]);
+  }, [text, language, translate]);
 
   return <>{translatedText}</>;
 }

@@ -13,11 +13,27 @@ type TranslationContextType = {
 const TranslationContext = React.createContext<TranslationContextType | undefined>(undefined);
 
 export function TranslationProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = React.useState('en');
+  const [language, internalSetLanguage] = React.useState('en');
   const [isTranslating, setIsTranslating] = React.useState(false);
 
   // In-memory cache to avoid re-fetching for the same session.
   const localCache = React.useRef<Map<string, string>>(new Map());
+
+  const setLanguage = (newLanguage: string) => {
+    if (newLanguage === language) return;
+    
+    // Immediately trigger the loader when the language changes
+    setIsTranslating(true);
+    internalSetLanguage(newLanguage);
+
+    // Ensure the loader stays visible for a minimum duration to allow
+    // components to re-render and call the translate function.
+    // This provides better user feedback.
+    setTimeout(() => {
+      setIsTranslating(false);
+    }, 1000); // Keep loader for at least 1 second
+  };
+
 
   const translate = React.useCallback(
     async (text: string): Promise<string> => {
@@ -30,7 +46,7 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
         return localCache.current.get(cacheKey)!;
       }
 
-      setIsTranslating(true);
+      // No need to set isTranslating here as it is handled by the component
       try {
         const translatedFromAPI = await translateText({ text, targetLanguage: language });
         localCache.current.set(cacheKey, translatedFromAPI);
@@ -38,8 +54,6 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
       } catch (error) {
         console.error('Translation failed:', error);
         return text; // Fallback to original text on error
-      } finally {
-        setIsTranslating(false);
       }
     },
     [language]
