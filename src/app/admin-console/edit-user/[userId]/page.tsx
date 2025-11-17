@@ -62,14 +62,15 @@ interface UserProfile {
 }
 
 export default function EditUserPage({ params }: { params: { userId: string } }) {
+  const userId = params.userId;
   const firestore = useFirestore();
   const { t } = useTranslation();
   const { toast } = useToast();
   const router = useRouter();
   
   const userDocRef = useMemoFirebase(
-    () => (firestore && params.userId ? doc(firestore, 'users', params.userId) : null),
-    [firestore, params.userId]
+    () => (firestore && userId ? doc(firestore, 'users', userId) : null),
+    [firestore, userId]
   );
 
   const { data: user, isLoading: isUserLoading } = useDoc<UserProfile>(userDocRef);
