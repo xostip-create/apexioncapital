@@ -69,7 +69,7 @@ export default function EditUserPage({ params }: { params: { userId: string } })
 
   const userDocRef = useMemoFirebase(
     () => (firestore && params.userId ? doc(firestore, 'users', params.userId) : null),
-    [firestore, params.userId]
+    [firestore, params]
   );
   const { data: user, isLoading: isUserLoading } = useDoc<UserProfile>(userDocRef);
 
