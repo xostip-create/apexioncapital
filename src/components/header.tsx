@@ -20,10 +20,12 @@ import { useUser } from "@/firebase"
 import { getAuth, signOut } from "firebase/auth"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { useTranslation } from "@/context/translation-context"
 
 export function Header() {
   const { user } = useUser();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     const auth = getAuth();
@@ -62,7 +64,7 @@ export function Header() {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">{user?.displayName || 'Apexion User'}</p>
+                <p className="text-sm font-medium leading-none">{user?.displayName || t('Apexion User')}</p>
                 <p className="text-xs leading-none text-muted-foreground">
                   {user?.email}
                 </p>
@@ -72,19 +74,19 @@ export function Header() {
             <DropdownMenuItem asChild>
               <Link href="/settings">
                 <User className="mr-2 h-4 w-4" />
-                <span>Profile</span>
+                <span>{t('Profile')}</span>
               </Link>
             </DropdownMenuItem>
              <DropdownMenuItem asChild>
               <Link href="/settings">
                 <Settings className="mr-2 h-4 w-4" />
-                <span>Settings</span>
+                <span>{t('Settings')}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
-              <span>Log out</span>
+              <span>{t('Log out')}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -1,12 +1,15 @@
 import { recentTransactions } from "@/lib/data"
 import { formatCurrency } from "@/lib/utils"
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react"
+import { useTranslation } from "@/context/translation-context";
 
 export function RecentTransactions() {
+  const { t } = useTranslation();
+
   if (!recentTransactions || recentTransactions.length === 0) {
     return (
       <div className="flex items-center justify-center h-full text-muted-foreground">
-        <p>No recent transactions.</p>
+        <p>{t('No recent transactions.')}</p>
       </div>
     );
   }

@@ -16,6 +16,7 @@ import { useEffect } from 'react';
 import { Logo } from '@/components/logo';
 import { ADMIN_EMAIL } from '@/lib/constants';
 import { LanguageSelector } from '@/components/language-selector';
+import { useTranslation } from '@/context/translation-context';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -26,6 +27,7 @@ export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { user, isUserLoading } = useUser();
+  const { t } = useTranslation();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -52,8 +54,8 @@ export default function LoginPage() {
       const loggedInUser = userCredential.user;
       
       toast({
-        title: 'Login Successful',
-        description: 'Welcome back!',
+        title: t('Login Successful'),
+        description: t('Welcome back!'),
       });
 
       if (loggedInUser.email === ADMIN_EMAIL) {
@@ -64,7 +66,7 @@ export default function LoginPage() {
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
+        title: t('Login Failed'),
         description: error.message,
       });
     }
@@ -73,7 +75,7 @@ export default function LoginPage() {
   if (isUserLoading || user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p>Loading...</p>
+        <p>{t('Loading...')}</p>
       </div>
     );
   }
@@ -89,8 +91,8 @@ export default function LoginPage() {
       </div>
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>Enter your email below to login to your account.</CardDescription>
+          <CardTitle className="text-2xl">{t('Login')}</CardTitle>
+          <CardDescription>{t('Enter your email below to login to your account.')}</CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -100,7 +102,7 @@ export default function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('Email')}</FormLabel>
                     <FormControl>
                       <Input type="email" placeholder="m@example.com" {...field} />
                     </FormControl>
@@ -113,7 +115,7 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t('Password')}</FormLabel>
                     <FormControl>
                       <Input type="password" placeholder="••••••••" {...field} />
                     </FormControl>
@@ -122,14 +124,14 @@ export default function LoginPage() {
                 )}
               />
               <Button type="submit" className="w-full">
-                Login
+                {t('Login')}
               </Button>
             </form>
           </Form>
           <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{' '}
+            {t("Don't have an account?")}{' '}
             <Link href="/signup" className="underline">
-              Sign up
+              {t('Sign up')}
             </Link>
           </div>
         </CardContent>

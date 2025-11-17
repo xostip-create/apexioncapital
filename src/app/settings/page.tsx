@@ -15,6 +15,7 @@ import { useUser, useFirestore, useMemoFirebase, useAuth } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { updateProfile, updatePassword } from 'firebase/auth';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useTranslation } from '@/context/translation-context';
 
 const profileFormSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -35,6 +36,7 @@ export default function SettingsPage() {
   const firestore = useFirestore();
   const auth = useAuth();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const profileForm = useForm<z.infer<typeof profileFormSchema>>({
     resolver: zodResolver(profileFormSchema),
@@ -71,14 +73,14 @@ export default function SettingsPage() {
       await updateDoc(userDocRef, { name: values.name });
 
       toast({
-        title: 'Profile Updated',
-        description: 'Your name has been successfully updated.',
+        title: t('Profile Updated'),
+        description: t('Your name has been successfully updated.'),
       });
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Update Failed',
-        description: error.message || 'Could not update your profile.',
+        title: t('Update Failed'),
+        description: error.message || t('Could not update your profile.'),
       });
     }
   }
@@ -89,15 +91,15 @@ export default function SettingsPage() {
     try {
       await updatePassword(auth.currentUser, values.newPassword);
       toast({
-        title: 'Password Updated',
-        description: 'Your password has been changed successfully.',
+        title: t('Password Updated'),
+        description: t('Your password has been changed successfully.'),
       });
       passwordForm.reset();
     } catch (error: any) {
       toast({
         variant: 'destructive',
-        title: 'Update Failed',
-        description: error.message || 'Could not update your password.',
+        title: t('Update Failed'),
+        description: error.message || t('Could not update your password.'),
       });
     }
   }
@@ -108,16 +110,16 @@ export default function SettingsPage() {
       <div className="space-y-8 max-w-2xl mx-auto">
         <Card>
           <CardHeader>
-            <CardTitle>User Profile</CardTitle>
-            <CardDescription>Manage your name and account details.</CardDescription>
+            <CardTitle>{t('User Profile')}</CardTitle>
+            <CardDescription>{t('Manage your name and account details.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Email</Label>
+                <Label>{t('Email')}</Label>
                 <Input value={user?.email || ''} disabled />
                 <p className="text-sm text-muted-foreground">
-                    Your email address is permanent and cannot be changed.
+                    {t('Your email address is permanent and cannot be changed.')}
                 </p>
               </div>
                <Form {...profileForm}>
@@ -127,15 +129,15 @@ export default function SettingsPage() {
                     name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Full Name</FormLabel>
+                        <FormLabel>{t('Full Name')}</FormLabel>
                         <FormControl>
-                          {user ? <Input placeholder="Your name" {...field} /> : <Skeleton className="h-10 w-full" />}
+                          {user ? <Input placeholder={t('Your name')} {...field} /> : <Skeleton className="h-10 w-full" />}
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                  <Button type="submit">Save Changes</Button>
+                  <Button type="submit">{t('Save Changes')}</Button>
                 </form>
               </Form>
             </div>
@@ -144,8 +146,8 @@ export default function SettingsPage() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Password Management</CardTitle>
-            <CardDescription>Change your password here.</CardDescription>
+            <CardTitle>{t('Password Management')}</CardTitle>
+            <CardDescription>{t('Change your password here.')}</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...passwordForm}>
@@ -155,7 +157,7 @@ export default function SettingsPage() {
                   name="newPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>New Password</FormLabel>
+                      <FormLabel>{t('New Password')}</FormLabel>
                       <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>
@@ -168,7 +170,7 @@ export default function SettingsPage() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirm New Password</FormLabel>
+                      <FormLabel>{t('Confirm New Password')}</FormLabel>
                       <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>
@@ -176,7 +178,7 @@ export default function SettingsPage() {
                     </FormItem>
                   )}
                 />
-                <Button type="submit">Update Password</Button>
+                <Button type="submit">{t('Update Password')}</Button>
               </form>
             </Form>
           </CardContent>

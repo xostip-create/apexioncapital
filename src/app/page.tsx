@@ -15,6 +15,7 @@ import { ArrowUpRight, ArrowDownRight, CircleDollarSign } from "lucide-react";
 import { useDoc, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTranslation } from "@/context/translation-context";
 
 interface UserProfile {
   name: string;
@@ -28,6 +29,7 @@ interface UserProfile {
 export default function DashboardPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { t } = useTranslation();
 
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, "users", user.uid) : null),
@@ -49,7 +51,7 @@ export default function DashboardPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Balance</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('Total Balance')}</CardTitle>
               <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -59,14 +61,14 @@ export default function DashboardPage() {
                 <div className="text-2xl font-bold">{formatCurrency(totalBalance)}</div>
               )}
               <p className="text-xs text-muted-foreground">
-                Your entire account value
+                {t('Your entire account value')}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
-                Portfolio Value
+                {t('Portfolio Value')}
               </CardTitle>
               <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -79,13 +81,13 @@ export default function DashboardPage() {
                   </div>
               )}
               <p className="text-xs text-muted-foreground">
-                Sum of all your investments
+                {t('Sum of all your investments')}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">24h P/L</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('24h P/L')}</CardTitle>
               {pl24h >= 0 ? (
                 <ArrowUpRight className="h-4 w-4 text-accent" />
               ) : (
@@ -97,13 +99,13 @@ export default function DashboardPage() {
                 {pl24h >= 0 ? '+' : ''}{formatCurrency(pl24h)}
               </div>
               <p className={`text-xs ${pl24h >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
-                {pl24h_percent.toFixed(2)}% vs last day
+                {t('{percentage}% vs last day', { percentage: pl24h_percent.toFixed(2) })}
               </p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total P/L</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('Total P/L')}</CardTitle>
               {totalPl >= 0 ? (
                 <ArrowUpRight className="h-4 w-4 text-accent" />
               ) : (
@@ -119,7 +121,7 @@ export default function DashboardPage() {
                       {totalPl >= 0 ? '+' : ''}{formatCurrency(totalPl)}
                     </div>
                     <p className={`text-xs ${totalPl >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
-                      {totalPl >= 0 ? '+' : ''}{totalPl_percent.toFixed(2)}% all-time
+                      {totalPl >= 0 ? '+' : ''}{t('{percentage}% all-time', { percentage: totalPl_percent.toFixed(2) })}
                     </p>
                   </>
               )}
@@ -129,9 +131,9 @@ export default function DashboardPage() {
         <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
           <Card className="lg:col-span-4">
             <CardHeader>
-              <CardTitle>Balance History</CardTitle>
+              <CardTitle>{t('Balance History')}</CardTitle>
               <CardDescription>
-                A summary of your account value over the last 30 days.
+                {t('A summary of your account value over the last 30 days.')}
               </CardDescription>
             </CardHeader>
             <CardContent className="pl-2">
@@ -140,9 +142,9 @@ export default function DashboardPage() {
           </Card>
           <Card className="lg:col-span-3">
             <CardHeader>
-              <CardTitle>Recent Transactions</CardTitle>
+              <CardTitle>{t('Recent Transactions')}</CardTitle>
               <CardDescription>
-                Your most recent deposits and withdrawals.
+                {t('Your most recent deposits and withdrawals.')}
               </CardDescription>
             </CardHeader>
             <CardContent>

@@ -13,6 +13,7 @@ import { formatCurrency, formatPercentage } from "@/lib/utils"
 import { Bitcoin, Pocket, Apple, Gem, CircleDollarSign, TrendingUp, TrendingDown } from "lucide-react"
 import { Skeleton } from "../ui/skeleton"
 import type { Asset } from "@/app/portfolio/page";
+import { useTranslation } from "@/context/translation-context";
 
 const iconMap = {
     Bitcoin: <Bitcoin className="h-6 w-6" />,
@@ -29,16 +30,17 @@ type PortfolioAssetsTableProps = {
 
 
 export function PortfolioAssetsTable({ portfolioAssets, isLoading }: PortfolioAssetsTableProps) {
+  const { t } = useTranslation();
   if (isLoading) {
     return (
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[250px]">Asset</TableHead>
-              <TableHead>Value</TableHead>
-              <TableHead>24h Change</TableHead>
-              <TableHead className="text-right">Allocation</TableHead>
+              <TableHead className="w-[250px]">{t('Asset')}</TableHead>
+              <TableHead>{t('Value')}</TableHead>
+              <TableHead>{t('24h Change')}</TableHead>
+              <TableHead className="text-right">{t('Allocation')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -72,7 +74,7 @@ export function PortfolioAssetsTable({ portfolioAssets, isLoading }: PortfolioAs
   if (!portfolioAssets || portfolioAssets.length === 0) {
     return (
       <div className="flex h-[200px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
-          <p className="text-muted-foreground">You have no assets in your portfolio yet.</p>
+          <p className="text-muted-foreground">{t('You have no assets in your portfolio yet.')}</p>
       </div>
     );
   }
@@ -82,10 +84,10 @@ export function PortfolioAssetsTable({ portfolioAssets, isLoading }: PortfolioAs
         <Table>
             <TableHeader>
                 <TableRow>
-                <TableHead className="w-[250px]">Asset</TableHead>
-                <TableHead>Value</TableHead>
-                <TableHead>24h Change</TableHead>
-                <TableHead className="text-right">Allocation</TableHead>
+                <TableHead className="w-[250px]">{t('Asset')}</TableHead>
+                <TableHead>{t('Value')}</TableHead>
+                <TableHead>{t('24h Change')}</TableHead>
+                <TableHead className="text-right">{t('Allocation')}</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>

@@ -1,43 +1,27 @@
 'use server';
 /**
- * @fileOverview A flow for translating text using Gemini.
+ * @fileOverview A simple text translation flow.
  *
- * - translateText - A function that handles the translation.
- * - TranslateInput - The input type for the translateText function.
+ * - translateText - A function that handles the text translation.
  */
-
-import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
 
 const TranslateInputSchema = z.object({
-  text: z.string().describe('The text to be translated.'),
-  targetLanguage: z.string().describe("The target language code (e.g., 'es' for Spanish)."),
+  text: z.string().describe('The text to translate.'),
+  targetLanguage: z.string().describe('The target language to translate to.'),
 });
-export type TranslateInput = z.infer<typeof TranslateInputSchema>;
+
+type TranslateInput = z.infer<typeof TranslateInputSchema>;
 
 export async function translateText(input: TranslateInput): Promise<string> {
-  return translateFlow(input);
+  const llmResponse = await ai.generate({
+    prompt: `Translate the following text to ${input.targetLanguage}: ${input.text}`,
+    model: 'googleai/gemini-2.5-flash',
+    config: {
+      temperature: 0.3,
+    }
+  });
+
+  return llmResponse.text();
 }
-
-const translateFlow = ai.defineFlow(
-  {
-    name: 'translateFlow',
-    inputSchema: TranslateInputSchema,
-    outputSchema: z.string(),
-  },
-  async ({ text, targetLanguage }) => {
-    const prompt = `Translate the following text to ${targetLanguage}: "${text}"
-    
-    Return ONLY the translated text, without any additional explanations, formatting, or quotation marks.`;
-
-    const llmResponse = await ai.generate({
-      prompt: prompt,
-      config: {
-        // Lower temperature for more deterministic, direct translations
-        temperature: 0.2, 
-      },
-    });
-
-    return llmResponse.text;
-  }
-);

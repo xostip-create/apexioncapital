@@ -7,10 +7,12 @@ import { ADMIN_EMAIL } from '@/lib/constants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AdminConsoleHeader } from '@/components/admin-console/header';
 import { LanguageSelector } from '@/components/language-selector';
+import { useTranslation } from '@/context/translation-context';
 
 export default function AdminConsoleLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { t } = useTranslation();
 
   useEffect(() => {
     // If auth state is loaded and there is no user or the user is not the admin, redirect away.

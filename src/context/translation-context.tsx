@@ -1,63 +1,102 @@
 'use client';
 
 import * as React from 'react';
+import { translations } from '@/lib/translations';
 import { translateText } from '@/ai/flows/translate-flow';
 
+type Language = 'en' | 'es' | 'fr' | 'nl' | 'ar';
+
 type TranslationContextType = {
-  language: string;
-  setLanguage: (language: string) => void;
-  translate: (text: string) => Promise<string>;
+  language: Language;
+  setLanguage: (language: Language) => void;
+  t: (key: string, vars?: Record<string, string | number>) => string;
   isTranslating: boolean;
-  setIsTranslating: (isTranslating: boolean) => void;
 };
 
 const TranslationContext = React.createContext<TranslationContextType | undefined>(undefined);
 
 export function TranslationProvider({ children }: { children: React.ReactNode }) {
-  const [language, internalSetLanguage] = React.useState('en');
+  const [language, setLanguage] = React.useState<Language>('en');
   const [isTranslating, setIsTranslating] = React.useState(false);
+  const [translationCache, setTranslationCache] = React.useState<Record<string, Record<string, string>>>({});
 
-  // In-memory cache to avoid re-fetching for the same session.
-  const localCache = React.useRef<Map<string, string>>(new Map());
+  const t = React.useCallback((key: string, vars?: Record<string, string | number>): string => {
+    let baseTranslation: string;
 
-  const setLanguage = (newLanguage: string) => {
-    if (newLanguage === language) return;
-    internalSetLanguage(newLanguage);
-  };
+    if (translationCache[language] && translationCache[language][key]) {
+      baseTranslation = translationCache[language][key];
+    } else {
+      // Fallback to English if translation not available
+      baseTranslation = translations[language]?.[key] || translations['en'][key] || key;
+    }
 
+    if (vars) {
+      Object.keys(vars).forEach(varKey => {
+        const regex = new RegExp(`{${varKey}}`, 'g');
+        baseTranslation = baseTranslation.replace(regex, String(vars[varKey]));
+      });
+    }
 
-  const translate = React.useCallback(
-    async (text: string): Promise<string> => {
-      if (!text || language === 'en') {
-        return text;
-      }
-      
-      const cacheKey = `${language}:${text}`;
-      if (localCache.current.has(cacheKey)) {
-        return localCache.current.get(cacheKey)!;
-      }
+    return baseTranslation;
+  }, [language, translationCache]);
 
-      setIsTranslating(true);
+  const translateAll = React.useCallback(async (targetLanguage: Language) => {
+    if (targetLanguage === 'en') {
+      setTranslationCache(prev => ({...prev, [targetLanguage]: translations.en}));
+      setIsTranslating(false);
+      return;
+    }
+    
+    // If we have it in memory, use it
+    if (translationCache[targetLanguage] && Object.keys(translationCache[targetLanguage]).length > 10) {
+      setIsTranslating(false);
+      return;
+    }
+
+    setIsTranslating(true);
+    const keysToTranslate = Object.keys(translations['en']);
+    const newTranslations: Record<string, string> = {};
+
+    const translationPromises = keysToTranslate.map(async (key) => {
       try {
-        const translatedFromAPI = await translateText({ text, targetLanguage: language });
-        localCache.current.set(cacheKey, translatedFromAPI);
-        return translatedFromAPI;
+        const sourceText = translations['en'][key];
+        // Use in-memory cache if available before calling API
+        if (translationCache[targetLanguage]?.[key]) {
+           newTranslations[key] = translationCache[targetLanguage][key];
+           return;
+        }
+        const translatedText = await translateText({ text: sourceText, targetLanguage });
+        newTranslations[key] = translatedText;
       } catch (error) {
-        console.error('Translation failed:', error);
-        return text; // Fallback to original text on error
-      } finally {
-        setIsTranslating(false);
+        console.error(`Failed to translate key: ${key}`, error);
+        newTranslations[key] = translations['en'][key]; // Fallback to English
       }
-    },
-    [language]
-  );
+    });
+
+    await Promise.all(translationPromises);
+
+    setTranslationCache(prevCache => ({
+      ...prevCache,
+      [targetLanguage]: newTranslations
+    }));
+    setIsTranslating(false);
+  }, [translationCache]);
+
+  const handleSetLanguage = React.useCallback((newLanguage: Language) => {
+    setLanguage(newLanguage);
+    translateAll(newLanguage);
+  }, [translateAll]);
+  
+  // Pre-load english translations
+  React.useEffect(() => {
+    setTranslationCache(prev => ({...prev, en: translations.en}));
+  }, []);
 
   const value = {
     language,
-    setLanguage,
-    translate,
+    setLanguage: handleSetLanguage,
+    t,
     isTranslating,
-    setIsTranslating,
   };
 
   return (

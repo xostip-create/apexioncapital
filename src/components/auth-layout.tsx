@@ -8,10 +8,12 @@ import { SidebarNav } from '@/components/sidebar-nav';
 import { Header } from '@/components/header';
 import { ADMIN_EMAIL } from '@/lib/constants';
 import { LanguageSelector } from './language-selector';
+import { useTranslation } from '@/context/translation-context';
 
 export function AuthLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (isUserLoading) {
@@ -31,7 +33,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
   if (isUserLoading || !user || user.email === ADMIN_EMAIL) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <p>Loading...</p>
+        <p>{t('Loading...')}</p>
       </div>
     );
   }

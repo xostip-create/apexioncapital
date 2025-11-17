@@ -14,6 +14,7 @@ import { ArrowDown, ArrowUp } from "lucide-react"
 import { useCollection, useFirestore, useUser, useMemoFirebase } from "@/firebase";
 import { collection, query, orderBy, limit } from "firebase/firestore";
 import { Skeleton } from "../ui/skeleton";
+import { useTranslation } from "@/context/translation-context";
 
 type Trade = {
   id: string;
@@ -28,6 +29,7 @@ type Trade = {
 export function TradeHistoryTable() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { t } = useTranslation();
 
   const tradesRef = useMemoFirebase(
     () => user ? collection(firestore, 'users', user.uid, 'trades') : null,
@@ -44,12 +46,12 @@ export function TradeHistoryTable() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="whitespace-nowrap">Pair</TableHead>
-            <TableHead className="whitespace-nowrap">Type</TableHead>
-            <TableHead className="whitespace-nowrap">Amount</TableHead>
-            <TableHead className="whitespace-nowrap">Price</TableHead>
-            <TableHead className="whitespace-nowrap">Timestamp</TableHead>
-            <TableHead className="text-right whitespace-nowrap">Status</TableHead>
+            <TableHead className="whitespace-nowrap">{t('Pair')}</TableHead>
+            <TableHead className="whitespace-nowrap">{t('Type')}</TableHead>
+            <TableHead className="whitespace-nowrap">{t('Amount')}</TableHead>
+            <TableHead className="whitespace-nowrap">{t('Price')}</TableHead>
+            <TableHead className="whitespace-nowrap">{t('Timestamp')}</TableHead>
+            <TableHead className="text-right whitespace-nowrap">{t('Status')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -71,7 +73,7 @@ export function TradeHistoryTable() {
   if (!tradeHistory || tradeHistory.length === 0) {
     return (
       <div className="flex h-[150px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
-        <p className="text-muted-foreground">No recent trades. Your trade history will appear here.</p>
+        <p className="text-muted-foreground">{t('No recent trades. Your trade history will appear here.')}</p>
       </div>
     );
   }
@@ -80,12 +82,12 @@ export function TradeHistoryTable() {
     <Table>
       <TableHeader>
           <TableRow>
-              <TableHead className="whitespace-nowrap">Pair</TableHead>
-              <TableHead className="whitespace-nowrap">Type</TableHead>
-              <TableHead className="whitespace-nowrap">Amount</TableHead>
-              <TableHead className="whitespace-nowrap">Price</TableHead>
-              <TableHead className="whitespace-nowrap">Timestamp</TableHead>
-              <TableHead className="text-right whitespace-nowrap">Status</TableHead>
+              <TableHead className="whitespace-nowrap">{t('Pair')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('Type')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('Amount')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('Price')}</TableHead>
+              <TableHead className="whitespace-nowrap">{t('Timestamp')}</TableHead>
+              <TableHead className="text-right whitespace-nowrap">{t('Status')}</TableHead>
           </TableRow>
       </TableHeader>
       <TableBody>
@@ -95,7 +97,7 @@ export function TradeHistoryTable() {
                   <TableCell>
                       <div className={`flex items-center gap-2 ${trade.type === 'Buy' ? 'text-accent' : 'text-destructive'}`}>
                           {trade.type === 'Buy' ? <ArrowUp className="h-4 w-4"/> : <ArrowDown className="h-4 w-4"/>}
-                          {trade.type}
+                          {t(trade.type)}
                       </div>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{trade.amount.toLocaleString()}</TableCell>
@@ -105,7 +107,7 @@ export function TradeHistoryTable() {
                       <Badge variant={trade.status === "Filled" ? "default" : "outline"}
                         className={trade.status === "Filled" ? "bg-accent/20 text-accent-foreground border-accent/20" : ""}
                       >
-                      {trade.status}
+                      {t(trade.status)}
                       </Badge>
                   </TableCell>
               </TableRow>

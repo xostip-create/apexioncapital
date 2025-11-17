@@ -24,7 +24,7 @@ export function LanguageSelector() {
 
   return (
     <div className="w-[160px]">
-      <Select value={language} onValueChange={setLanguage}>
+      <Select value={language} onValueChange={(value) => setLanguage(value as 'en' | 'es' | 'fr' | 'nl' | 'ar')}>
         <SelectTrigger>
           <div className="flex items-center gap-2">
             <Languages className="h-4 w-4" />

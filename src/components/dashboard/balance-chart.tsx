@@ -11,22 +11,18 @@ import { formatCurrency } from "@/lib/utils"
 import { collection, query, orderBy, limit } from "firebase/firestore"
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
 import { Skeleton } from "../ui/skeleton"
+import { useTranslation } from "@/context/translation-context"
+import { useMemo } from "react"
 
 type BalanceHistoryEntry = {
   date: string;
   balance: number;
 };
 
-const chartConfig = {
-  balance: {
-    label: "Balance",
-    color: "hsl(var(--accent))",
-  },
-} satisfies ChartConfig
-
 export function BalanceChart() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const { t } = useTranslation();
 
   const balanceHistoryRef = useMemoFirebase(
     () => user ? collection(firestore, "users", user.uid, "balanceHistory") : null,
@@ -40,11 +36,18 @@ export function BalanceChart() {
 
   const { data: balanceHistory, isLoading } = useCollection<BalanceHistoryEntry>(balanceHistoryQuery);
 
-  const sortedHistory = useMemoFirebase(
+  const sortedHistory = useMemo(
       () => balanceHistory ? [...balanceHistory].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()) : [],
       [balanceHistory]
   );
   
+  const chartConfig = {
+    balance: {
+      label: t("Balance"),
+      color: "hsl(var(--accent))",
+    },
+  } satisfies ChartConfig
+
   if (isLoading) {
     return <Skeleton className="h-[200px] w-full" />
   }
@@ -52,7 +55,7 @@ export function BalanceChart() {
   if (!balanceHistory || balanceHistory.length === 0) {
     return (
       <div className="flex min-h-[200px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
-        <p className="text-muted-foreground">No balance history yet. Check back later!</p>
+        <p className="text-muted-foreground">{t('No balance history yet. Check back later!')}</p>
       </div>
     );
   }

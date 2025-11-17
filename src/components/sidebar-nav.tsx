@@ -19,20 +19,22 @@ import {
   Settings,
   HelpCircle,
 } from "lucide-react"
-
-const links = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/portfolio", label: "Portfolio", icon: PieChart },
-  { href: "/trading", label: "Trading", icon: ArrowLeftRight },
-]
-
-const bottomLinks = [
-  { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/help", label: "Help", icon: HelpCircle },
-]
+import { useTranslation } from "@/context/translation-context"
 
 export function SidebarNav() {
   const pathname = usePathname()
+  const { t } = useTranslation();
+
+  const links = [
+    { href: "/", label: t("Dashboard"), icon: LayoutDashboard },
+    { href: "/portfolio", label: t("Portfolio"), icon: PieChart },
+    { href: "/trading", label: t("Trading"), icon: ArrowLeftRight },
+  ]
+  
+  const bottomLinks = [
+    { href: "/settings", label: t("Settings"), icon: Settings },
+    { href: "/help", label: t("Help"), icon: HelpCircle },
+  ]
 
   return (
     <>

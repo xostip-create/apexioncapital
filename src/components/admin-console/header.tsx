@@ -18,10 +18,12 @@ import { useUser } from "@/firebase"
 import { getAuth, signOut } from "firebase/auth"
 import { useRouter } from "next/navigation"
 import { Logo } from "../logo"
+import { useTranslation } from "@/context/translation-context"
 
 export function AdminConsoleHeader() {
   const { user } = useUser();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleLogout = async () => {
     const auth = getAuth();
@@ -33,7 +35,7 @@ export function AdminConsoleHeader() {
     <header className="flex h-14 items-center gap-4 border-b bg-background/60 px-4 md:px-6 sticky top-0 z-30 backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <Logo />
-        <span className="text-xl font-semibold">ApexionCapital - Admin Console</span>
+        <span className="text-xl font-semibold">{t('ApexionCapital - Admin Console')}</span>
       </div>
       <div className="flex flex-1 items-center justify-end gap-2 md:gap-4">
         <DropdownMenu>
@@ -47,7 +49,7 @@ export function AdminConsoleHeader() {
           <DropdownMenuContent className="w-56" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none">Admin</p>
+                <p className="text-sm font-medium leading-none">{t('Admin')}</p>
                 <p className="text-xs leading-none text-muted-foreground">
                   {user?.email}
                 </p>
@@ -56,7 +58,7 @@ export function AdminConsoleHeader() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>
               <LogOut className="mr-2 h-4 w-4" />
-              <span>Log out</span>
+              <span>{t('Log out')}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

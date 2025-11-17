@@ -29,10 +29,11 @@ import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
+import { useTranslation } from '@/context/translation-context';
 
 interface UserProfile {
   id: string;
@@ -57,6 +58,7 @@ function EditUserDialog({ user }: { user: UserProfile }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm<z.infer<typeof editUserSchema>>({
     resolver: zodResolver(editUserSchema),
@@ -73,8 +75,8 @@ function EditUserDialog({ user }: { user: UserProfile }) {
     updateDoc(userDocRef, values)
         .then(() => {
             toast({
-                title: 'User Updated',
-                description: `The details for ${user.name} have been successfully updated.`,
+                title: t('User Updated'),
+                description: t('The details for {userName} have been successfully updated.', { userName: user.name }),
             });
             setIsOpen(false);
         })
@@ -88,8 +90,8 @@ function EditUserDialog({ user }: { user: UserProfile }) {
 
             toast({
                 variant: 'destructive',
-                title: 'Update Failed',
-                description: 'Could not update user details. Check permissions.',
+                title: t('Update Failed'),
+                description: t('Could not update user details. Check permissions.'),
             });
         });
   };
@@ -97,13 +99,13 @@ function EditUserDialog({ user }: { user: UserProfile }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button size="sm">Edit User</Button>
+        <Button size="sm">{t('Edit User')}</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit {user.name}</DialogTitle>
+          <DialogTitle>{t('Edit {userName}', { userName: user.name })}</DialogTitle>
           <DialogDescription>
-            Modify the user's financial details. Click save when you're done.
+            {t("Modify the user's financial details. Click save when you're done.")}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -113,7 +115,7 @@ function EditUserDialog({ user }: { user: UserProfile }) {
               name="balance"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Balance</FormLabel>
+                  <FormLabel>{t('Balance')}</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -126,7 +128,7 @@ function EditUserDialog({ user }: { user: UserProfile }) {
               name="portfolioValue"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Portfolio Value</FormLabel>
+                  <FormLabel>{t('Portfolio Value')}</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -139,7 +141,7 @@ function EditUserDialog({ user }: { user: UserProfile }) {
               name="totalPL"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Total P/L</FormLabel>
+                  <FormLabel>{t('Total P/L')}</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -152,7 +154,7 @@ function EditUserDialog({ user }: { user: UserProfile }) {
               name="winRate"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Win Rate (%)</FormLabel>
+                  <FormLabel>{t('Win Rate (%)')}</FormLabel>
                   <FormControl>
                     <Input type="number" {...field} />
                   </FormControl>
@@ -162,9 +164,9 @@ function EditUserDialog({ user }: { user: UserProfile }) {
             />
             <DialogFooter className="pt-4">
               <DialogClose asChild>
-                 <Button variant="outline">Cancel</Button>
+                 <Button variant="outline">{t('Cancel')}</Button>
               </DialogClose>
-              <Button type="submit">Save changes</Button>
+              <Button type="submit">{t('Save changes')}</Button>
             </DialogFooter>
           </form>
         </Form>
@@ -175,6 +177,7 @@ function EditUserDialog({ user }: { user: UserProfile }) {
 
 export function UserManagementTable() {
   const firestore = useFirestore();
+  const { t } = useTranslation();
   const usersCollectionRef = useMemoFirebase(
     () => (firestore ? collection(firestore, 'users') : null),
     [firestore]
@@ -187,12 +190,12 @@ export function UserManagementTable() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Balance</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t('Name')}</TableHead>
+              <TableHead>{t('Email')}</TableHead>
+              <TableHead>{t('Balance')}</TableHead>
+              <TableHead>{t('Status')}</TableHead>
+              <TableHead>{t('Role')}</TableHead>
+              <TableHead className="text-right">{t('Actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -227,7 +230,7 @@ export function UserManagementTable() {
   if (!users || users.length === 0) {
     return (
          <div className="flex h-[200px] w-full items-center justify-center rounded-lg border border-dashed p-4 text-center">
-            <p className="text-muted-foreground">No users found in the database.</p>
+            <p className="text-muted-foreground">{t('No users found in the database.')}</p>
         </div>
     );
   }
@@ -237,12 +240,12 @@ export function UserManagementTable() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Email</TableHead>
-            <TableHead>Balance</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Role</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
+            <TableHead>{t('Name')}</TableHead>
+            <TableHead>{t('Email')}</TableHead>
+            <TableHead>{t('Balance')}</TableHead>
+            <TableHead>{t('Status')}</TableHead>
+            <TableHead>{t('Role')}</TableHead>
+            <TableHead className="text-right">{t('Actions')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -251,8 +254,8 @@ export function UserManagementTable() {
               <TableCell className="font-medium">{user.name}</TableCell>
               <TableCell>{user.email}</TableCell>
               <TableCell>{formatCurrency(user.balance)}</TableCell>
-              <TableCell>{user.status}</TableCell>
-              <TableCell>{user.role}</TableCell>
+              <TableCell>{t(user.status)}</TableCell>
+              <TableCell>{t(user.role)}</TableCell>
               <TableCell className="text-right">
                 <EditUserDialog user={user} />
               </TableCell>

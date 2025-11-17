@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/chart"
 import type { Asset } from "@/app/portfolio/page";
 import { Skeleton } from "../ui/skeleton";
+import { useTranslation } from "@/context/translation-context";
 
 type PortfolioAllocationChartProps = {
   portfolioAssets: Asset[] | null;
@@ -20,6 +21,8 @@ type PortfolioAllocationChartProps = {
 };
 
 export function PortfolioAllocationChart({ portfolioAssets, isLoading }: PortfolioAllocationChartProps) {
+  const { t } = useTranslation();
+
   const chartData = React.useMemo(() => {
     if (!portfolioAssets) return [];
     return portfolioAssets.map((asset, index) => ({
@@ -47,7 +50,7 @@ export function PortfolioAllocationChart({ portfolioAssets, isLoading }: Portfol
   if (!portfolioAssets || portfolioAssets.length === 0) {
     return (
       <div className="flex mx-auto aspect-square max-h-[300px] w-full items-center justify-center rounded-full border-2 border-dashed p-4 text-center">
-          <p className="text-muted-foreground text-sm">No asset data to display chart.</p>
+          <p className="text-muted-foreground text-sm">{t('No asset data to display chart.')}</p>
       </div>
     );
   }
