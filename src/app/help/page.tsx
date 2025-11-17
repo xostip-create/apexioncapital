@@ -48,25 +48,31 @@ const faqsContent = [
 ];
 
 function TranslatedText({ text }: { text: string }) {
-  const { translate, language } = useTranslation();
+  const { translate, language, setIsTranslating } = useTranslation();
   const [translatedText, setTranslatedText] = React.useState(text);
 
   React.useEffect(() => {
-    if (language === 'en') {
-      setTranslatedText(text);
-      return;
-    }
-    
     let isMounted = true;
-    translate(text).then((t) => {
+    
+    const translateText = async () => {
+      if (language === 'en') {
+        if (isMounted) setTranslatedText(text);
+        return;
+      }
+      setIsTranslating(true);
+      const t = await translate(text);
       if (isMounted) {
         setTranslatedText(t);
       }
-    });
+       setIsTranslating(false);
+    };
+
+    translateText();
+
     return () => {
       isMounted = false;
     };
-  }, [text, language, translate]);
+  }, [text, language, translate, setIsTranslating]);
 
   return <>{translatedText}</>;
 }
