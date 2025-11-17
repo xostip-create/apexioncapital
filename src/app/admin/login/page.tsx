@@ -33,8 +33,14 @@ export default function AdminLoginPage() {
     },
   });
 
+  // This effect handles redirection for already logged-in users.
   useEffect(() => {
-    if (!isUserLoading && user && user.email === ADMIN_EMAIL) {
+    // If the auth state is still loading, do nothing.
+    if (isUserLoading) {
+      return;
+    }
+    // If a user is logged in and they are the admin, redirect to the dashboard.
+    if (user && user.email === ADMIN_EMAIL) {
       router.push('/admin/dashboard');
     }
   }, [user, isUserLoading, router]);
@@ -56,10 +62,10 @@ export default function AdminLoginPage() {
         title: 'Admin Login Successful',
         description: 'Welcome to the admin panel.',
       });
+      // The layout will handle the redirect after successful login.
       router.push('/admin/dashboard');
     } catch (error: any) {
       // This can happen if the admin user doesn't exist in Firebase Auth.
-      // The admin needs to sign up through the regular user signup form first.
       toast({
         variant: 'destructive',
         title: 'Login Failed',
@@ -68,9 +74,9 @@ export default function AdminLoginPage() {
     }
   }
 
-  // Do not show the loading screen if the user is not logged in at all.
-  // Only show loading if we are still checking the auth state.
-  if (isUserLoading) {
+  // If the user is being loaded, or is an admin (and will be redirected),
+  // show a loading state to prevent flashing the form.
+  if (isUserLoading || (user && user.email === ADMIN_EMAIL)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p>Loading...</p>
@@ -78,16 +84,7 @@ export default function AdminLoginPage() {
     );
   }
 
-  // If a user is logged in and they are the admin, they will be redirected by the useEffect.
   // For any other case (no user, or a non-admin user), show the login form.
-  if (user && user.email === ADMIN_EMAIL) {
-     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <p>Redirecting to dashboard...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="mb-8 flex items-center gap-2">

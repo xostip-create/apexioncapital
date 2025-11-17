@@ -14,6 +14,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const router = useRouter();
 
   useEffect(() => {
+    // If the user data has loaded and there's no user or the user is not the admin,
+    // redirect to the admin login page.
     if (!isUserLoading && (!user || user.email !== ADMIN_EMAIL)) {
       router.push('/admin/login');
     }
@@ -23,21 +25,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (isUserLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
-        <div className="space-y-4">
-          <Skeleton className="h-12 w-64" />
-          <Skeleton className="h-32 w-64" />
+        <div className="w-full h-full flex items-center justify-center p-4">
+          <div className="w-full max-w-sm space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-48 w-full" />
+          </div>
         </div>
       </div>
     );
   }
 
-  // If the user is loaded but is not the admin, they will be redirected.
-  // Render null in the meantime to avoid flashing content.
+  // If the user is loaded but is not the admin, they will be redirected by the useEffect.
+  // Render null in the meantime to avoid flashing unauthorized content.
   if (!user || user.email !== ADMIN_EMAIL) {
     return null;
   }
   
-  // If we reach here, the user is the authenticated admin. Render the layout.
+  // If we reach here, the user is the authenticated admin. Render the full admin layout.
   return (
     <SidebarProvider>
       <Sidebar>
