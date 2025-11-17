@@ -14,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import { useUser } from '@/firebase';
 import { useEffect } from 'react';
 import { Logo } from '@/components/logo';
+import { ADMIN_EMAIL } from '@/lib/constants';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email address.' }),
@@ -35,19 +36,30 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isUserLoading && user) {
-      router.push('/');
+      if (user.email === ADMIN_EMAIL) {
+        router.push('/admin-console');
+      } else {
+        router.push('/');
+      }
     }
   }, [user, isUserLoading, router]);
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       const auth = getAuth();
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const loggedInUser = userCredential.user;
+      
       toast({
         title: 'Login Successful',
         description: 'Welcome back!',
       });
-      router.push('/');
+
+      if (loggedInUser.email === ADMIN_EMAIL) {
+        router.push('/admin-console');
+      } else {
+        router.push('/');
+      }
     } catch (error: any) {
       toast({
         variant: 'destructive',
