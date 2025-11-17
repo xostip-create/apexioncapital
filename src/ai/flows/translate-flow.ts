@@ -15,13 +15,8 @@ const TranslateInputSchema = z.object({
 type TranslateInput = z.infer<typeof TranslateInputSchema>;
 
 export async function translateText(input: TranslateInput): Promise<string> {
-  const llmResponse = await ai.generate({
-    prompt: `Translate the following text to ${input.targetLanguage}: ${input.text}`,
-    model: 'googleai/gemini-2.5-flash',
-    config: {
-      temperature: 0.3,
-    }
-  });
-
-  return llmResponse.text();
+  // This function is now a placeholder as we are using a static translation object.
+  // In a real-world scenario with a proper API key, you would use the Gemini API here.
+  // For now, we return the original text to avoid breaking the application flow.
+  return input.text;
 }
