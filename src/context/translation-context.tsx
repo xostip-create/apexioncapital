@@ -45,16 +45,15 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
         return localCache.current.get(cacheKey)!;
       }
 
-      if (!firestore) {
-         // Fallback to API if firestore is not available yet
-         console.warn("Firestore not available, falling back to API for translation.");
-         const translated = await translateText({ text, targetLanguage: language });
-         localCache.current.set(cacheKey, translated);
-         return translated;
-      }
-
-      setIsTranslating(true);
+      setIsTranslating(true); // Set loading state immediately
       try {
+        if (!firestore) {
+           console.warn("Firestore not available, falling back to API for translation.");
+           const translated = await translateText({ text, targetLanguage: language });
+           localCache.current.set(cacheKey, translated);
+           return translated;
+        }
+
         const sourceTextHash = await hashString(text);
         const translationsRef = collection(firestore, 'translations');
         const q = query(
@@ -76,11 +75,12 @@ export function TranslationProvider({ children }: { children: React.ReactNode })
         const translatedFromAPI = await translateText({ text, targetLanguage: language });
         
         // Store the new translation in Firestore
-        await addDoc(translationsRef, {
+        // Not awaiting this intentionally to return faster
+        addDoc(translationsRef, {
             sourceTextHash: sourceTextHash,
             language: language,
             translatedText: translatedFromAPI
-        });
+        }).catch(console.error);
 
         localCache.current.set(cacheKey, translatedFromAPI);
         return translatedFromAPI;
