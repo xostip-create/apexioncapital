@@ -66,10 +66,11 @@ export default function EditUserPage({ params }: { params: { userId: string } })
   const { t } = useTranslation();
   const { toast } = useToast();
   const router = useRouter();
+  const { userId } = params;
 
   const userDocRef = useMemoFirebase(
-    () => (firestore && params.userId ? doc(firestore, 'users', params.userId) : null),
-    [firestore, params]
+    () => (firestore && userId ? doc(firestore, 'users', userId) : null),
+    [firestore, userId]
   );
   const { data: user, isLoading: isUserLoading } = useDoc<UserProfile>(userDocRef);
 
