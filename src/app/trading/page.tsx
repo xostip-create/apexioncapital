@@ -12,12 +12,31 @@ import {
 } from "@/components/ui/card";
 import { formatCurrency, formatPercentage } from "@/lib/utils";
 import { Activity, Percent, Target, TrendingUp } from "lucide-react";
+import { useDoc, useFirestore, useUser, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { Skeleton } from "@/components/ui/skeleton";
+
+interface UserProfile {
+  totalPL?: number;
+  winRate?: number;
+  portfolioValue?: number;
+}
 
 export default function TradingPage() {
-  const totalPL = 0;
-  const winRate = 0;
-  const roi = 0;
-  const tradesThisMonth = 0;
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, "users", user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading } = useDoc<UserProfile>(userProfileRef);
+  
+  const totalPL = userProfile?.totalPL ?? 0;
+  const winRate = userProfile?.winRate ?? 0;
+  const portfolioValue = userProfile?.portfolioValue ?? 0;
+  const roi = portfolioValue > 0 && totalPL ? (totalPL / (portfolioValue - totalPL)) * 100 : 0;
+  const tradesThisMonth = 0; // This data would need to be calculated from trades collection
 
   return (
     <AuthLayout>
@@ -28,7 +47,7 @@ export default function TradingPage() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-accent">{formatCurrency(totalPL)}</div>
+            {isLoading ? <Skeleton className="h-7 w-24" /> : <div className={`text-2xl font-bold ${totalPL >= 0 ? 'text-accent' : 'text-destructive'}`}>{formatCurrency(totalPL)}</div>}
             <p className="text-xs text-muted-foreground">All-time profit and loss</p>
           </CardContent>
         </Card>
@@ -38,7 +57,7 @@ export default function TradingPage() {
             <Target className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{winRate}%</div>
+             {isLoading ? <Skeleton className="h-7 w-24" /> : <div className="text-2xl font-bold">{winRate.toFixed(2)}%</div>}
             <p className="text-xs text-muted-foreground">Based on closed trades</p>
           </CardContent>
         </Card>
@@ -48,7 +67,7 @@ export default function TradingPage() {
             <Percent className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{roi}%</div>
+            {isLoading ? <Skeleton className="h-7 w-24" /> : <div className="text-2xl font-bold">{roi.toFixed(2)}%</div>}
             <p className="text-xs text-muted-foreground">Return on investment</p>
           </CardContent>
         </Card>

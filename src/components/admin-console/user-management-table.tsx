@@ -29,6 +29,10 @@ import { formatCurrency } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
 
 interface UserProfile {
   id: string;
@@ -37,30 +41,40 @@ interface UserProfile {
   balance: number;
   status: string;
   role: string;
+  portfolioValue?: number;
+  totalPL?: number;
+  winRate?: number;
 }
 
-function UpdateBalanceDialog({ userId, currentBalance }: { userId: string; currentBalance: number }) {
-  const [newBalance, setNewBalance] = React.useState(currentBalance);
+const editUserSchema = z.object({
+  balance: z.preprocess((val) => Number(val), z.number().min(0)),
+  portfolioValue: z.preprocess((val) => Number(val), z.number().min(0)),
+  totalPL: z.preprocess((val) => Number(val), z.number()),
+  winRate: z.preprocess((val) => Number(val), z.number().min(0).max(100)),
+});
+
+function EditUserDialog({ user }: { user: UserProfile }) {
   const [isOpen, setIsOpen] = React.useState(false);
   const firestore = useFirestore();
   const { toast } = useToast();
 
-  const handleUpdate = async () => {
-    if (isNaN(newBalance) || newBalance < 0) {
-      toast({
-        variant: 'destructive',
-        title: 'Invalid Balance',
-        description: 'Please enter a valid, non-negative number for the balance.',
-      });
-      return;
-    }
+  const form = useForm<z.infer<typeof editUserSchema>>({
+    resolver: zodResolver(editUserSchema),
+    defaultValues: {
+      balance: user.balance || 0,
+      portfolioValue: user.portfolioValue || 0,
+      totalPL: user.totalPL || 0,
+      winRate: user.winRate || 0,
+    },
+  });
 
-    const userDocRef = doc(firestore, 'users', userId);
-    updateDoc(userDocRef, { balance: newBalance })
+  const handleUpdate = async (values: z.infer<typeof editUserSchema>) => {
+    const userDocRef = doc(firestore, 'users', user.id);
+    updateDoc(userDocRef, values)
         .then(() => {
             toast({
-                title: 'Balance Updated',
-                description: `The user's balance has been successfully updated to ${formatCurrency(newBalance)}.`,
+                title: 'User Updated',
+                description: `The details for ${user.name} have been successfully updated.`,
             });
             setIsOpen(false);
         })
@@ -68,14 +82,14 @@ function UpdateBalanceDialog({ userId, currentBalance }: { userId: string; curre
             const permissionError = new FirestorePermissionError({
                 path: userDocRef.path,
                 operation: 'update',
-                requestResourceData: { balance: newBalance },
+                requestResourceData: values,
             });
             errorEmitter.emit('permission-error', permissionError);
 
             toast({
                 variant: 'destructive',
                 title: 'Update Failed',
-                description: 'Could not update user balance. Check permissions.',
+                description: 'Could not update user details. Check permissions.',
             });
         });
   };
@@ -83,35 +97,77 @@ function UpdateBalanceDialog({ userId, currentBalance }: { userId: string; curre
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button size="sm">Update Balance</Button>
+        <Button size="sm">Edit User</Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Update Balance</DialogTitle>
+          <DialogTitle>Edit {user.name}</DialogTitle>
           <DialogDescription>
-            Modify the user's account balance. Click save when you're done.
+            Modify the user's financial details. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="balance" className="text-right">
-              Balance
-            </Label>
-            <Input
-              id="balance"
-              type="number"
-              value={newBalance}
-              onChange={(e) => setNewBalance(parseFloat(e.target.value))}
-              className="col-span-3"
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleUpdate)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="balance"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Balance</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
-        </div>
-        <DialogFooter>
-          <DialogClose asChild>
-             <Button variant="outline">Cancel</Button>
-          </DialogClose>
-          <Button onClick={handleUpdate}>Save changes</Button>
-        </DialogFooter>
+            <FormField
+              control={form.control}
+              name="portfolioValue"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Portfolio Value</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="totalPL"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Total P/L</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="winRate"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Win Rate (%)</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter className="pt-4">
+              <DialogClose asChild>
+                 <Button variant="outline">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">Save changes</Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   );
@@ -198,7 +254,7 @@ export function UserManagementTable() {
               <TableCell>{user.status}</TableCell>
               <TableCell>{user.role}</TableCell>
               <TableCell className="text-right">
-                <UpdateBalanceDialog userId={user.id} currentBalance={user.balance} />
+                <EditUserDialog user={user} />
               </TableCell>
             </TableRow>
           ))}

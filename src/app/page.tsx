@@ -21,6 +21,8 @@ interface UserProfile {
   email: string;
   balance: number;
   status: string;
+  portfolioValue?: number;
+  totalPL?: number;
 }
 
 export default function DashboardPage() {
@@ -33,12 +35,11 @@ export default function DashboardPage() {
   );
   const { data: userProfile, isLoading } = useDoc<UserProfile>(userProfileRef);
 
-  // Placeholder data, will be replaced or made dynamic later
-  const portfolioValue = 0;
-  const pl24h = 0;
+  const portfolioValue = userProfile?.portfolioValue ?? 0;
+  const pl24h = 0; // This can be calculated or fetched separately if needed
   const pl24h_percent = 0;
-  const totalPl = 0;
-  const totalPl_percent = 0;
+  const totalPl = userProfile?.totalPL ?? 0;
+  const totalPl_percent = portfolioValue > 0 && totalPl ? (totalPl / (portfolioValue - totalPl)) * 100 : 0;
   
   const totalBalance = userProfile?.balance ?? 0;
 
@@ -70,9 +71,13 @@ export default function DashboardPage() {
               <CircleDollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
-                {formatCurrency(portfolioValue)}
-              </div>
+              {isLoading ? (
+                  <Skeleton className="h-8 w-3/4" />
+                ) : (
+                  <div className="text-2xl font-bold">
+                    {formatCurrency(portfolioValue)}
+                  </div>
+              )}
               <p className="text-xs text-muted-foreground">
                 Sum of all your investments
               </p>
@@ -92,7 +97,7 @@ export default function DashboardPage() {
                 {pl24h >= 0 ? '+' : ''}{formatCurrency(pl24h)}
               </div>
               <p className={`text-xs ${pl24h >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
-                {pl24h_percent}% vs last day
+                {pl24h_percent.toFixed(2)}% vs last day
               </p>
             </CardContent>
           </Card>
@@ -106,12 +111,18 @@ export default function DashboardPage() {
               )}
             </CardHeader>
             <CardContent>
-              <div className={`text-2xl font-bold ${totalPl >= 0 ? 'text-accent' : 'text-destructive'}`}>
-                {totalPl >= 0 ? '+' : ''}{formatCurrency(totalPl)}
-              </div>
-              <p className={`text-xs ${totalPl >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
-                +{totalPl_percent}% all-time
-              </p>
+               {isLoading ? (
+                  <Skeleton className="h-8 w-3/4" />
+                ) : (
+                  <>
+                    <div className={`text-2xl font-bold ${totalPl >= 0 ? 'text-accent' : 'text-destructive'}`}>
+                      {totalPl >= 0 ? '+' : ''}{formatCurrency(totalPl)}
+                    </div>
+                    <p className={`text-xs ${totalPl >= 0 ? 'text-accent/80' : 'text-destructive/80'}`}>
+                      {totalPl >= 0 ? '+' : ''}{totalPl_percent.toFixed(2)}% all-time
+                    </p>
+                  </>
+              )}
             </CardContent>
           </Card>
         </div>

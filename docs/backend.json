@@ -31,6 +31,18 @@
           "type": "string",
           "enum": ["SuperAdmin", "User"],
           "description": "The role of the user."
+        },
+        "portfolioValue": {
+          "type": "number",
+          "description": "The total value of the user's investment portfolio."
+        },
+        "totalPL": {
+          "type": "number",
+          "description": "The user's total profit or loss."
+        },
+        "winRate": {
+          "type": "number",
+          "description": "The user's trading win rate percentage."
         }
       },
       "required": ["email", "balance", "status", "role"]
