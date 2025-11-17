@@ -2,12 +2,9 @@
 
 import * as React from 'react';
 import { AuthLayout } from "@/components/auth-layout";
-import { PerformanceHistoryChart } from "@/components/trading/performance-history-chart";
-import { TradeHistoryTable } from "@/components/trading/trade-history-table";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -44,7 +41,7 @@ export default function TradingPage() {
   return (
     <AuthLayout>
       <div className="space-y-6">
-        <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">{t('Total P/L')}</CardTitle>
@@ -86,31 +83,6 @@ export default function TradingPage() {
             </CardContent>
           </Card>
         </div>
-      </div>
-
-      <div className="space-y-6 mt-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('Performance History')}</CardTitle>
-            <CardDescription>{t('Daily profit/loss and portfolio value over the last 30 days.')}</CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <div className="min-w-[600px]">
-              <PerformanceHistoryChart />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('Trade History')}</CardTitle>
-            <CardDescription>{t('A log of the most recent trading activities.')}</CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            <div className="min-w-[600px]">
-              <TradeHistoryTable />
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </AuthLayout>
   );
