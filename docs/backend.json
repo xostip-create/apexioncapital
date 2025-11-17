@@ -103,6 +103,26 @@
         "icon": { "type": "string", "description": "The name of the lucide-react icon for the asset." }
       },
       "required": ["name", "ticker", "value", "allocation", "change", "icon"]
+    },
+    "Translation": {
+      "title": "Translation",
+      "description": "Stores a cached version of a translated text string.",
+      "type": "object",
+      "properties": {
+        "sourceTextHash": {
+          "type": "string",
+          "description": "A hash of the original text to allow for efficient lookups."
+        },
+        "language": {
+          "type": "string",
+          "description": "The target language code for the translation (e.g., 'es')."
+        },
+        "translatedText": {
+          "type": "string",
+          "description": "The translated text content."
+        }
+      },
+      "required": ["sourceTextHash", "language", "translatedText"]
     }
   },
   "auth": {
@@ -132,6 +152,12 @@
     "/users/{userId}/assets/{assetId}": {
       "schema": { "$ref": "#/entities/Asset" },
       "description": "Stores the assets held by each user."
+    },
+    "/translations/{translationId}": {
+      "schema": {
+        "$ref": "#/entities/Translation"
+      },
+      "description": "Stores cached translations to avoid redundant API calls."
     }
   }
 }

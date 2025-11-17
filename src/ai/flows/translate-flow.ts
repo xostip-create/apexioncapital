@@ -9,7 +9,7 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
-export const TranslateInputSchema = z.object({
+const TranslateInputSchema = z.object({
   text: z.string().describe('The text to be translated.'),
   targetLanguage: z.string().describe("The target language code (e.g., 'es' for Spanish)."),
 });
